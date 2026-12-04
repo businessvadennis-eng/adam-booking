@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book a Call with Adam Garcia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --text: #1a1d23;
+  --text-muted: #6b7280;
+  --accent: #0d6efd;
+  --accent-hover: #0b5ed7;
+  --accent-light: #e8f0fe;
+  --border: #e2e5ea;
+  --success: #059669;
+  --radius: 10px;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111318;
+    --surface: #1a1d24;
+    --text: #e8eaed;
+    --text-muted: #9ca3af;
+    --accent: #4d94ff;
+    --accent-hover: #6ba6ff;
+    --accent-light: #1a2a44;
+    --border: #2d3139;
+    --success: #34d399;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111318;
+  --surface: #1a1d24;
+  --text: #e8eaed;
+  --text-muted: #9ca3af;
+  --accent: #4d94ff;
+  --accent-hover: #6ba6ff;
+  --accent-light: #1a2a44;
+  --border: #2d3139;
+  --success: #34d399;
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+</style>
+
+<style>
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  text-wrap: balance;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px;
+  font-size: 1.4rem; font-weight: 700; color: #fff;
+}
+</style>
+<div class="header">
+  <div class="avatar">AG</div>
+  <h1>Book a Call with Adam Garcia</h1>
+  <p>Pick a date and time that works. All times are in Eastern Time (ET).</p>
+</div>
+
+<style>
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 700px) {
+  .container { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title .icon { width: 20px; height: 20px; color: var(--accent); }
+</style>
+<div class="container" id="bookingView">
+
+  <div class="card">
+    <div class="card-title">
+      <svg class="icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zM4 8h12v8H4V8z" clip-rule="evenodd"/></svg>
+      Select a Date
+    </div>
+
+    <style>
+    .cal-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .cal-nav button { background:none; border:1px solid var(--border); border-radius:6px; width:32px; height:32px; cursor:pointer; color:var(--text); font-size:1rem; display:flex; align-items:center; justify-content:center; }
+    .cal-nav button:hover { background:var(--accent-light); }
+    .cal-nav button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .cal-month { font-weight:600; font-size:0.95rem; }
+    .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; }
+    .cal-day-label { font-size:0.75rem; font-weight:600; color:var(--text-muted); padding:6px 0; }
+    .cal-day { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:8px; font-size:0.85rem; cursor:pointer; border:none; background:none; color:var(--text); font-family:inherit; }
+    .cal-day:hover:not(.disabled):not(.selected) { background:var(--accent-light); }
+    .cal-day:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .cal-day.today { font-weight:700; border:1.5px solid var(--accent); }
+    .cal-day.selected { background:var(--accent); color:#fff; font-weight:600; }
+    .cal-day.disabled { color:var(--border); cursor:default; }
+    .cal-day.empty { cursor:default; }
+    .time-section { margin-top:20px; display:none; }
+    .time-section.visible { display:block; }
+    .time-label { font-size:0.85rem; font-weight:600; margin-bottom:10px; color:var(--text-muted); }
+    .time-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+    @media (max-width:400px) { .time-grid { grid-template-columns:repeat(2,1fr); } }
+    .time-btn { padding:8px 4px; border:1px solid var(--border); border-radius:6px; background:none; color:var(--text); font-family:inherit; font-size:0.82rem; cursor:pointer; font-variant-numeric:tabular-nums; }
+    .time-btn:hover { background:var(--accent-light); border-color:var(--accent); }
+    .time-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .time-btn.selected { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+    .no-slots { text-align:center; color:var(--text-muted); font-size:0.85rem; padding:12px 0; }
+    </style>
+
+    <div class="cal-nav">
+      <button id="prevMonth" aria-label="Previous month">&#8249;</button>
+      <span class="cal-month" id="calMonth"></span>
+      <button id="nextMonth" aria-label="Next month">&#8250;</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="time-section" id="timeSection">
+      <div class="time-label" id="timeLabel">Available times</div>
+      <div class="time-grid" id="timeGrid"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg class="icon" viewBox="0 0 20 20" fill="currentColor"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"/></svg>
+      Your Info
+    </div>
+
+    <style>
+    .form-group { margin-bottom:14px; }
+    .form-group label { display:block; font-size:0.82rem; font-weight:500; margin-bottom:4px; color:var(--text-muted); }
+    .form-group input, .form-group select, .form-group textarea { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--text); font-family:inherit; font-size:0.9rem; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; border-color:transparent; }
+    .form-group textarea { resize:vertical; min-height:70px; }
+    .form-group select { cursor:pointer; }
+    .summary-box { background:var(--accent-light); border-radius:8px; padding:12px 14px; margin-bottom:16px; font-size:0.85rem; display:none; }
+    .summary-box.visible { display:block; }
+    .summary-box strong { font-weight:600; }
+    .book-btn { width:100%; padding:12px; border:none; border-radius:8px; background:var(--accent); color:#fff; font-family:inherit; font-size:0.95rem; font-weight:600; cursor:pointer; margin-bottom:8px; }
+    .book-btn:hover { background:var(--accent-hover); }
+    .book-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .book-btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .alt-btn { width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; background:none; color:var(--text); font-family:inherit; font-size:0.85rem; cursor:pointer; display:none; }
+    .alt-btn.visible { display:block; }
+    .alt-btn:hover { background:var(--accent-light); }
+    .alt-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .hint { font-size:0.78rem; color:var(--text-muted); text-align:center; margin-top:10px; }
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--success); color:#fff; padding:10px 20px; border-radius:8px; font-size:0.85rem; font-weight:500; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+    .toast.show { opacity:1; }
+    .sync-note { font-size:0.72rem; color:var(--text-muted); text-align:center; margin-top:16px; opacity:0.7; }
+    </style>
+
+    <div class="summary-box" id="summaryBox">
+      <strong id="summaryDate">-</strong><br>
+      <span id="summaryTime">-</span>
+    </div>
+
+    <form id="bookingForm">
+      <div class="form-group">
+        <label for="guestName">Full Name *</label>
+        <input type="text" id="guestName" required placeholder="Juan dela Cruz">
+      </div>
+      <div class="form-group">
+        <label for="guestEmail">Email *</label>
+        <input type="email" id="guestEmail" required placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label for="duration">Meeting Duration</label>
+        <select id="duration">
+          <option value="15">15 minutes</option>
+          <option value="30" selected>30 minutes</option>
+          <option value="60">1 hour</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="purpose">What's this about? (optional)</label>
+        <textarea id="purpose" placeholder="e.g. Partnership discussion, follow-up call"></textarea>
+      </div>
+      <button type="submit" class="book-btn" id="bookBtn" disabled>Send Booking Request</button>
+      <button type="button" class="alt-btn" id="copyBtn">Copy booking details instead</button>
+      <p class="hint">Opens your email to send a booking request to Adam</p>
+    </form>
+    <p class="sync-note">Availability last synced: Dec 5, 2026</p>
+  </div>
+</div>
+
+<!-- Confirmation page -->
+<style>
+.confirmation { display:none; max-width:520px; margin:0 auto; text-align:center; }
+.confirmation.visible { display:block; }
+.conf-check { width:72px; height:72px; border-radius:50%; background:var(--success); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; animation:popIn 0.4s ease; }
+@keyframes popIn { 0%{transform:scale(0)} 70%{transform:scale(1.1)} 100%{transform:scale(1)} }
+.conf-check svg { width:36px; height:36px; color:#fff; }
+.conf-title { font-size:1.5rem; font-weight:700; margin-bottom:6px; }
+.conf-subtitle { color:var(--text-muted); font-size:0.95rem; margin-bottom:28px; }
+.conf-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; text-align:left; margin-bottom:20px; }
+.conf-card-title { font-size:0.82rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:16px; }
+.conf-row { display:flex; justify-content:space-between; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border); font-size:0.9rem; }
+.conf-row:last-child { border-bottom:none; }
+.conf-label { color:var(--text-muted); font-weight:500; flex-shrink:0; margin-right:12px; }
+.conf-value { font-weight:600; text-align:right; word-break:break-word; }
+.conf-note { background:var(--accent-light); border-radius:8px; padding:14px 16px; font-size:0.85rem; color:var(--text-muted); margin-bottom:20px; text-align:left; line-height:1.5; }
+.conf-note strong { color:var(--text); }
+.conf-actions { display:flex; gap:10px; }
+@media (max-width:400px) { .conf-actions { flex-direction:column; } }
+.conf-btn-primary { flex:1; padding:12px; border:none; border-radius:8px; background:var(--accent); color:#fff; font-family:inherit; font-size:0.9rem; font-weight:600; cursor:pointer; }
+.conf-btn-primary:hover { background:var(--accent-hover); }
+.conf-btn-primary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.conf-btn-secondary { flex:1; padding:12px; border:1px solid var(--border); border-radius:8px; background:none; color:var(--text); font-family:inherit; font-size:0.9rem; cursor:pointer; }
+.conf-btn-secondary:hover { background:var(--accent-light); }
+.conf-btn-secondary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+</style>
+
+<div class="confirmation" id="confirmationPage">
+  <div class="conf-check">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <h2 class="conf-title">Booking Request Sent!</h2>
+  <p class="conf-subtitle">Here's a summary of your meeting request</p>
+  <div class="conf-card">
+    <div class="conf-card-title">Meeting Details</div>
+    <div class="conf-row"><span class="conf-label">Date</span><span class="conf-value" id="confDate">-</span></div>
+    <div class="conf-row"><span class="conf-label">Time</span><span class="conf-value" id="confTime">-</span></div>
+    <div class="conf-row"><span class="conf-label">Duration</span><span class="conf-value" id="confDuration">-</span></div>
+    <div class="conf-row"><span class="conf-label">Name</span><span class="conf-value" id="confName">-</span></div>
+    <div class="conf-row"><span class="conf-label">Email</span><span class="conf-value" id="confEmail">-</span></div>
+    <div class="conf-row" id="confTopicRow" style="display:none"><span class="conf-label">Topic</span><span class="conf-value" id="confTopic">-</span></div>
+  </div>
+  <div class="conf-note">
+    <strong>What happens next?</strong><br>
+    Your request has been sent to Adam. You'll get a confirmation once the time is approved.
+  </div>
+  <div class="conf-actions">
+    <button class="conf-btn-secondary" id="confCopyBtn">Copy Summary</button>
+    <button class="conf-btn-primary" id="confNewBtn">Book Another Meeting</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+(function() {
+  var OWNER_EMAIL = 'adamgarcia1218@gmail.com';
+  var CC_EMAIL = 'cio@elitetrade.club';
+
+  var ALL_TIMES = [
+    '9:00 AM','9:30 AM','10:00 AM','10:30 AM',
+    '11:00 AM','11:30 AM','1:00 PM','1:30 PM',
+    '2:00 PM','2:30 PM','3:00 PM','3:30 PM',
+    '4:00 PM','4:30 PM'
+  ];
+
+  var BLOCKED_DAYS = [0, 6];
+
+  /*
+   * CALENDAR SYNC - Last updated: Dec 5, 2026
+   * Only non-blue (non-Cio) events are blocked.
+   * Updated every Friday via Claude.
+   */
+
+  // Full-day blocks: travel, cruises, holidays
+  var BLOCKED_RANGES = [
+    ['2026-12-03','2026-12-07'], // Grand Hyatt Bali + Disney Dream Cruise
+    ['2026-12-12','2026-12-19'], // Disney Destiny cruise
+    ['2026-12-25','2026-12-25'], // Christmas + all-day events
+    ['2027-01-01','2027-01-01']  // New Year's Day
+  ];
+
+  // Specific busy slots per date (non-blue events only)
+  var BUSY_SLOTS = {
+    // Dec 8 Tue - red dot 9:30am meeting
+    '2026-12-08': ['9:00 AM','9:30 AM','10:00 AM'],
+    // Dec 10 Thu - green: Speech 8:30am, Voice 1:30pm, Acting+Piano 2:30pm
+    '2026-12-10': ['9:00 AM','9:30 AM','1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM'],
+    // Dec 21 Mon - hollow: 2pm Marketing
+    '2026-12-21': ['2:00 PM','2:30 PM'],
+    // Dec 24 Thu - green: Speech 8:30am, Voice 1:30pm, Acting 2:30pm
+    '2026-12-24': ['9:00 AM','9:30 AM','1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM'],
+    // Dec 28 Mon - hollow+red: 10am Between Investing x2, hollow: 2pm Marketing
+    '2026-12-28': ['10:00 AM','10:30 AM','2:00 PM','2:30 PM'],
+    // Dec 29 Tue - hollow: 12pm Smart Delivery
+    '2026-12-29': ['1:00 PM','1:30 PM'],
+    // Dec 31 Thu - green: Speech 8:30am, Voice 1:30pm, Acting+Piano 2:30pm
+    '2026-12-31': ['9:00 AM','9:30 AM','1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM']
+  };
+
+  function toKey(d) {
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+
+  function isFullyBlocked(date) {
+    var k = toKey(date);
+    for (var i = 0; i < BLOCKED_RANGES.length; i++) {
+      if (k >= BLOCKED_RANGES[i][0] && k <= BLOCKED_RANGES[i][1]) return true;
+    }
+    return false;
+  }
+
+  function getOpenSlots(date) {
+    var k = toKey(date);
+    var busy = BUSY_SLOTS[k] || [];
+    var busySet = {};
+    for (var i = 0; i < busy.length; i++) busySet[busy[i]] = true;
+    var open = [];
+    for (var j = 0; j < ALL_TIMES.length; j++) {
+      if (!busySet[ALL_TIMES[j]]) open.push(ALL_TIMES[j]);
+    }
+    return open;
+  }
+
+  var today = new Date();
+  var currentYear = today.getFullYear();
+  var currentMonth = today.getMonth();
+  var selectedDate = null;
+  var selectedTime = null;
+
+  var calMonth = document.getElementById('calMonth');
+  var calGrid = document.getElementById('calGrid');
+  var timeSection = document.getElementById('timeSection');
+  var timeLabel = document.getElementById('timeLabel');
+  var timeGrid = document.getElementById('timeGrid');
+  var summaryBox = document.getElementById('summaryBox');
+  var summaryDate = document.getElementById('summaryDate');
+  var summaryTime = document.getElementById('summaryTime');
+  var bookBtn = document.getElementById('bookBtn');
+  var copyBtn = document.getElementById('copyBtn');
+  var toast = document.getElementById('toast');
+  var header = document.querySelector('.header');
+  var bookingView = document.getElementById('bookingView');
+  var confirmationPage = document.getElementById('confirmationPage');
+
+  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var DAYNAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  function renderCalendar() {
+    calMonth.textContent = MONTHS[currentMonth] + ' ' + currentYear;
+    calGrid.innerHTML = '';
+    for (var i = 0; i < DAYNAMES.length; i++) {
+      var el = document.createElement('div');
+      el.className = 'cal-day-label';
+      el.textContent = DAYNAMES[i];
+      calGrid.appendChild(el);
+    }
+    var firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    var daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    for (var e = 0; e < firstDay; e++) {
+      var emp = document.createElement('div');
+      emp.className = 'cal-day empty';
+      calGrid.appendChild(emp);
+    }
+    for (var d = 1; d <= daysInMonth; d++) {
+      var btn = document.createElement('button');
+      btn.className = 'cal-day';
+      btn.textContent = d;
+      btn.type = 'button';
+      var date = new Date(currentYear, currentMonth, d);
+      var isToday = date.toDateString() === today.toDateString();
+      var isPast = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      var isWeekend = BLOCKED_DAYS.indexOf(date.getDay()) !== -1;
+      var isFull = isFullyBlocked(date);
+      var openSlots = (!isWeekend && !isFull && !isPast) ? getOpenSlots(date) : [];
+      var noSlots = !isWeekend && !isFull && !isPast && openSlots.length === 0;
+
+      if (isToday) btn.classList.add('today');
+      if (isPast || isWeekend || isFull || noSlots) {
+        btn.classList.add('disabled');
+        btn.disabled = true;
+      }
+      if (selectedDate && date.toDateString() === selectedDate.toDateString()) {
+        btn.classList.add('selected');
+      }
+      (function(dt) {
+        btn.addEventListener('click', function() { selectDate(dt); });
+      })(date);
+      calGrid.appendChild(btn);
+    }
+  }
+
+  function selectDate(date) {
+    selectedDate = date;
+    selectedTime = null;
+    renderCalendar();
+    renderTimes();
+    updateSummary();
+  }
+
+  function renderTimes() {
+    if (!selectedDate) {
+      timeSection.classList.remove('visible');
+      return;
+    }
+    var dateStr = selectedDate.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+    timeLabel.textContent = 'Available times for ' + dateStr;
+    timeGrid.innerHTML = '';
+
+    var slots = getOpenSlots(selectedDate);
+    if (slots.length === 0) {
+      timeGrid.innerHTML = '<div class="no-slots">No available slots on this date</div>';
+      timeSection.classList.add('visible');
+      return;
+    }
+    for (var i = 0; i < slots.length; i++) {
+      (function(t) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'time-btn';
+        if (selectedTime === t) btn.classList.add('selected');
+        btn.textContent = t;
+        btn.addEventListener('click', function() {
+          selectedTime = t;
+          renderTimes();
+          updateSummary();
+        });
+        timeGrid.appendChild(btn);
+      })(slots[i]);
+    }
+    timeSection.classList.add('visible');
+  }
+
+  function updateSummary() {
+    if (selectedDate && selectedTime) {
+      var dateStr = selectedDate.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+      summaryDate.textContent = dateStr;
+      summaryTime.textContent = selectedTime + ' (Eastern Time)';
+      summaryBox.classList.add('visible');
+      bookBtn.disabled = false;
+      copyBtn.classList.add('visible');
+    } else {
+      summaryBox.classList.remove('visible');
+      bookBtn.disabled = true;
+      copyBtn.classList.remove('visible');
+    }
+  }
+
+  function getBookingText() {
+    var name = document.getElementById('guestName').value.trim();
+    var email = document.getElementById('guestEmail').value.trim();
+    var dur = document.getElementById('duration').value;
+    var purpose = document.getElementById('purpose').value.trim();
+    var dateStr = selectedDate.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+    var body = 'Hi,\n\n';
+    body += 'I\'d like to book a call with Adam Garcia.\n\n';
+    body += 'Date: ' + dateStr + '\n';
+    body += 'Time: ' + selectedTime + ' (Eastern Time)\n';
+    body += 'Duration: ' + dur + ' minutes\n';
+    body += 'Name: ' + name + '\n';
+    body += 'Email: ' + email + '\n';
+    if (purpose) body += 'Topic: ' + purpose + '\n';
+    body += '\nPlease confirm if this time works.\n\nThanks!';
+    var subject = 'Meeting Request: ' + dateStr + ' at ' + selectedTime;
+    return { subject:subject, body:body, name:name, email:email };
+  }
+
+  function showConfirmation() {
+    var name = document.getElementById('guestName').value.trim();
+    var email = document.getElementById('guestEmail').value.trim();
+    var dur = document.getElementById('duration').value;
+    var purpose = document.getElementById('purpose').value.trim();
+    var dateStr = selectedDate.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+    document.getElementById('confDate').textContent = dateStr;
+    document.getElementById('confTime').textContent = selectedTime + ' (Eastern Time)';
+    document.getElementById('confDuration').textContent = dur + ' minutes';
+    document.getElementById('confName').textContent = name;
+    document.getElementById('confEmail').textContent = email;
+    var topicRow = document.getElementById('confTopicRow');
+    if (purpose) {
+      document.getElementById('confTopic').textContent = purpose;
+      topicRow.style.display = '';
+    } else {
+      topicRow.style.display = 'none';
+    }
+    header.style.display = 'none';
+    bookingView.style.display = 'none';
+    confirmationPage.classList.add('visible');
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+
+  document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!selectedDate || !selectedTime) return;
+    var info = getBookingText();
+    var mailto = 'mailto:' + OWNER_EMAIL
+      + '?cc=' + encodeURIComponent(CC_EMAIL)
+      + '&subject=' + encodeURIComponent(info.subject)
+      + '&body=' + encodeURIComponent(info.body);
+    window.open(mailto, '_blank');
+    showConfirmation();
+  });
+
+  copyBtn.addEventListener('click', function() {
+    if (!selectedDate || !selectedTime) return;
+    var info = getBookingText();
+    var full = 'To: ' + OWNER_EMAIL + '\nCC: ' + CC_EMAIL + '\nSubject: ' + info.subject + '\n\n' + info.body;
+    try {
+      navigator.clipboard.writeText(full).then(function() {
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 2000);
+      });
+    } catch(e) {}
+  });
+
+  document.getElementById('confCopyBtn').addEventListener('click', function() {
+    var lines = [];
+    lines.push('Meeting Booking Summary');
+    lines.push('-----');
+    lines.push('Date: ' + document.getElementById('confDate').textContent);
+    lines.push('Time: ' + document.getElementById('confTime').textContent);
+    lines.push('Duration: ' + document.getElementById('confDuration').textContent);
+    lines.push('Name: ' + document.getElementById('confName').textContent);
+    lines.push('Email: ' + document.getElementById('confEmail').textContent);
+    if (document.getElementById('confTopicRow').style.display !== 'none') {
+      lines.push('Topic: ' + document.getElementById('confTopic').textContent);
+    }
+    lines.push('-----');
+    lines.push('Sent to: ' + OWNER_EMAIL);
+    lines.push('CC: ' + CC_EMAIL);
+    try {
+      navigator.clipboard.writeText(lines.join('\n')).then(function() {
+        toast.classList.add('show');
+        setTimeout(function() { toast.classList.remove('show'); }, 2000);
+      });
+    } catch(e) {}
+  });
+
+  document.getElementById('confNewBtn').addEventListener('click', function() {
+    confirmationPage.classList.remove('visible');
+    header.style.display = '';
+    bookingView.style.display = '';
+    selectedDate = null;
+    selectedTime = null;
+    document.getElementById('bookingForm').reset();
+    timeSection.classList.remove('visible');
+    summaryBox.classList.remove('visible');
+    bookBtn.disabled = true;
+    copyBtn.classList.remove('visible');
+    renderCalendar();
+    window.scrollTo({ top:0, behavior:'smooth' });
+  });
+
+  document.getElementById('prevMonth').addEventListener('click', function() {
+    currentMonth--;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    renderCalendar();
+  });
+  document.getElementById('nextMonth').addEventListener('click', function() {
+    currentMonth++;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    renderCalendar();
+  });
+
+  renderCalendar();
+})();
+</script>
+
+</body>
+</html>
