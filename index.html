@@ -344,7 +344,7 @@ function renderCalendar(){
 
 function goTimes(k,blocked){
   showStep(2);
-  var label=pickedDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  var label=pickedDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
   var openAM=AM.filter(function(t){return blocked.indexOf(t)===-1;});
   var openPM=PM.filter(function(t){return blocked.indexOf(t)===-1;});
   var count=openAM.length+openPM.length;
@@ -372,7 +372,7 @@ function goTimes(k,blocked){
 
 function goDetails(){
   showStep(3);
-  $('recapDate').textContent=pickedDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  $('recapDate').textContent=pickedDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
   $('recapTime').textContent=pickedTime+' ET';
   $('formErr').classList.remove('show');
 }
@@ -407,7 +407,7 @@ $('bookForm').addEventListener('submit',function(e){
       var msg=(d&&d.error)||'';
       if(msg.toLowerCase().indexOf('slot')!==-1||msg.toLowerCase().indexOf('taken')!==-1){
         monthCache={};
-        $('dlgBody').textContent=pickedTime+' on '+pickedDate.toLocaleDateString('en-US',{month:'long',day:'numeric'})+' was booked moments ago. Choose another time and we’ll get you in.';
+        $('dlgBody').textContent=pickedTime+' on '+pickedDate.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' was booked moments ago. Choose another time and we’ll get you in.';
         $('scrim').classList.add('show');
       } else {
         $('formErr').textContent=msg||'That didn’t go through. Try again, or email '+OFFICE+' and we’ll book it for you.';
