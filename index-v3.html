@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book a Call with Adam Garcia</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='14' fill='%23fff'%3EAG%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#2563eb;--blue-hover:#1d4ed8;--blue-soft:rgba(37,99,235,.06);--blue-ring:rgba(37,99,235,.18);--green:#16a34a;--green-soft:rgba(22,163,74,.06);--red:#dc2626;--red-soft:rgba(220,38,38,.06);--amber:#d97706;--amber-soft:rgba(217,119,6,.06);--bg:#f8f9fb;--card:#fff;--text:#111827;--text-mid:#4b5563;--text-muted:#9ca3af;--border:#e5e7eb;--border-light:#f3f4f6;--radius:16px;--shadow:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03);--shadow-md:0 4px 12px rgba(0,0,0,.06);--shadow-lg:0 8px 30px rgba(0,0,0,.08)}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+
+.wrap{max-width:520px;margin:0 auto;padding:24px 16px 32px;min-height:100vh;display:flex;flex-direction:column}
+
+/* Header */
+.hdr{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1e40af);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 2px 8px rgba(37,99,235,.25)}
+.hdr-info h1{font-size:1.2rem;font-weight:700;letter-spacing:-.01em}
+.hdr-tag{font-size:.75rem;color:var(--blue);font-weight:600;margin-top:1px}
+.hdr-sub{font-size:.72rem;color:var(--text-muted);margin-top:2px;display:flex;align-items:center;gap:4px}
+.hdr-sub svg{width:12px;height:12px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Card */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;flex:1}
+
+/* Steps */
+.steps{display:flex;gap:4px;padding:14px 18px 0}
+.stp{flex:1;height:3px;border-radius:2px;background:var(--border-light);transition:background .4s}
+.stp.on{background:var(--blue)}.stp.ok{background:var(--green)}
+
+/* Panels */
+.pnl{padding:18px;display:none;animation:fadeUp .3s ease}
+.pnl.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Back + title */
+.pnl-hdr{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.back{background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:.8rem;font-family:inherit;display:flex;align-items:center;gap:3px;padding:5px 8px;border-radius:6px;transition:all .15s}
+.back:hover{background:var(--blue-soft);color:var(--blue)}
+.back svg{width:14px;height:14px}
+.pnl-t{font-size:.9rem;font-weight:600}
+
+/* Calendar */
+.cnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cnav button{background:none;border:1px solid var(--border);cursor:pointer;color:var(--text-mid);width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.cnav button:hover{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.cmo{font-weight:600;font-size:.9rem}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center}
+.ch{font-size:.65rem;font-weight:600;color:var(--text-muted);padding:6px 0 4px;text-transform:uppercase;letter-spacing:.5px}
+.cd{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:10px;font-size:.82rem;cursor:pointer;border:none;background:none;color:var(--text);font-family:inherit;transition:all .2s;font-weight:500;position:relative}
+.cd:hover:not(.off):not(.sel){background:var(--blue-soft);color:var(--blue)}
+.cd.now{color:var(--blue);font-weight:700}
+.cd.now::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--blue)}
+.cd.sel{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 2px 8px var(--blue-ring)}
+.cd.off{color:var(--border);cursor:default}
+.cd.mt{visibility:hidden}
+
+/* Time */
+.tsec{margin-bottom:14px}
+.tsec:last-child{margin-bottom:0}
+.tlbl{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.tlbl svg{width:13px;height:13px;opacity:.5}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
+.tp{padding:9px 6px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-family:inherit;font-size:.8rem;cursor:pointer;font-weight:500;transition:all .2s;text-align:center}
+.tp:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft);transform:translateY(-1px)}
+.tp.sel{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600;box-shadow:0 2px 6px var(--blue-ring)}
+
+/* Form */
+.sel-bar{display:flex;align-items:center;justify-content:space-between;background:var(--blue-soft);border:1px solid rgba(37,99,235,.12);border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.sel-bar .dt{font-weight:600;font-size:.84rem}.sel-bar .tm{color:var(--blue);font-weight:600;font-size:.84rem}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:.74rem;font-weight:600;margin-bottom:4px;color:var(--text-mid)}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-family:inherit;font-size:.85rem;transition:all .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-ring)}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--text-muted)}
+.fg textarea{resize:vertical;min-height:52px}
+.fg select{cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239CA3AF' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.btn{width:100%;padding:12px;border:none;border-radius:10px;background:var(--blue);color:#fff;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:var(--blue-hover);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn .sp{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+.btn.ld .sp{display:block}
+.btn.ld .bt{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.alt{text-align:center;margin-top:10px;font-size:.74rem;color:var(--text-muted)}
+.alt button{background:none;border:none;color:var(--blue);font-family:inherit;font-size:.74rem;cursor:pointer;text-decoration:underline}
+
+/* Confirmation */
+.conf{display:none;padding:18px;animation:fadeUp .4s ease}
+.conf.show{display:block}
+.conf-ic{width:56px;height:56px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;animation:popIn .5s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes popIn{0%{transform:scale(0)}100%{transform:scale(1)}}
+.conf-ic svg{width:28px;height:28px;color:#fff}
+.conf h2{text-align:center;font-size:1.15rem;font-weight:700;margin-bottom:3px}
+.conf .cs{text-align:center;color:var(--text-muted);font-size:.82rem;margin-bottom:18px}
+.conf-cd{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.cr{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border-light);font-size:.82rem}
+.cr:last-child{border:none}
+.cr .l{color:var(--text-muted)}.cr .v{font-weight:600;text-align:right;max-width:60%;word-break:break-word}
+.conf-note{background:var(--green-soft);border:1px solid rgba(22,163,74,.1);border-radius:10px;padding:12px 14px;font-size:.78rem;color:var(--text-mid);margin-bottom:14px;display:flex;gap:8px}
+.conf-note svg{width:16px;height:16px;color:var(--green);flex-shrink:0;margin-top:1px}
+.conf-btns{display:flex;gap:8px;margin-bottom:16px}
+.conf-btns button{flex:1;padding:10px;border-radius:8px;font-family:inherit;font-size:.8rem;cursor:pointer;font-weight:500;transition:all .15s}
+.bo{background:none;border:1.5px solid var(--border);color:var(--text)}
+.bo:hover{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.bp{background:var(--blue);border:none;color:#fff;font-weight:600}
+.bp:hover{background:var(--blue-hover)}
+
+/* Reschedule/Contact Section */
+.contact-sec{border-top:1px solid var(--border-light);padding-top:14px;margin-top:4px}
+.contact-sec .label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted);margin-bottom:8px}
+.contact-sec p{font-size:.78rem;color:var(--text-mid);margin-bottom:10px;line-height:1.5}
+.contact-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:none;color:var(--text);font-family:inherit;font-size:.8rem;cursor:pointer;font-weight:500;transition:all .15s}
+.contact-btn:hover{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.contact-btn svg{width:14px;height:14px}
+
+/* Double booking modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s}
+.modal-bg.show{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--card);border-radius:var(--radius);padding:24px;max-width:380px;width:100%;box-shadow:var(--shadow-lg);animation:popIn .3s ease}
+.modal-icon{width:48px;height:48px;border-radius:50%;background:var(--amber-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.modal-icon svg{width:24px;height:24px;color:var(--amber)}
+.modal h3{text-align:center;font-size:1rem;font-weight:700;margin-bottom:4px}
+.modal p{text-align:center;font-size:.82rem;color:var(--text-mid);margin-bottom:16px;line-height:1.5}
+.modal-btns{display:flex;gap:8px}
+.modal-btns button{flex:1;padding:10px;border-radius:8px;font-family:inherit;font-size:.82rem;cursor:pointer;font-weight:500}
+
+/* Footer contact section (always visible) */
+.ftr{margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.ftr-title{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted);margin-bottom:6px}
+.ftr p{font-size:.78rem;color:var(--text-mid);line-height:1.5;margin-bottom:10px}
+.ftr-email{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:none;color:var(--text);font-family:inherit;font-size:.8rem;cursor:pointer;font-weight:500;transition:all .15s}
+.ftr-email:hover{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.ftr-email svg{width:14px;height:14px}
+
+/* Powered by */
+.pow{text-align:center;padding:14px;font-size:.68rem;color:var(--text-muted);opacity:.5}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--text);color:#fff;padding:8px 20px;border-radius:20px;font-size:.8rem;font-weight:500;opacity:0;pointer-events:none;transition:all .3s;box-shadow:var(--shadow-lg);z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Loading skeleton */
+.skel{background:linear-gradient(90deg,var(--border-light) 25%,#eee 50%,var(--border-light) 75%);background-size:200%;animation:shimmer 1.5s infinite;border-radius:6px;height:16px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+@media(max-width:480px){
+  .wrap{padding:16px 12px 24px}
+  .tgrid{grid-template-columns:repeat(3,1fr)}
+  .avatar{width:44px;height:44px;font-size:.95rem}
+  .hdr-info h1{font-size:1.05rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="avatar">AG</div>
+    <div class="hdr-info">
+      <h1>Adam Garcia</h1>
+      <div class="hdr-tag">Founder, Elite Trade Club</div>
+      <div class="hdr-sub"><span class="live-dot"></span> Live availability &middot; Eastern Time</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="steps"><div class="stp on" id="d1"></div><div class="stp" id="d2"></div><div class="stp" id="d3"></div></div>
+
+    <div class="pnl show" id="p1">
+      <div class="pnl-hdr"><div class="pnl-t">Select a Date</div></div>
+      <div class="cnav"><button id="pm"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 12L6 8l4-4"/></svg></button><span class="cmo" id="cm"></span><button id="nm"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4l4 4-4 4"/></svg></button></div>
+      <div class="cg" id="cg"></div>
+    </div>
+
+    <div class="pnl" id="p2">
+      <div class="pnl-hdr"><button class="back" id="tb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 12L6 8l4-4"/></svg>Back</button><div class="pnl-t" id="tdp"></div></div>
+      <div id="tgs"></div>
+    </div>
+
+    <div class="pnl" id="p3">
+      <div class="pnl-hdr"><button class="back" id="ib"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 12L6 8l4-4"/></svg>Back</button><div class="pnl-t">Your Details</div></div>
+      <div class="sel-bar"><span class="dt" id="pd"></span><span class="tm" id="ptt"></span></div>
+      <form id="bf">
+        <div class="fg"><label>Your name</label><input type="text" id="gn" required placeholder="Juan dela Cruz"></div>
+        <div class="fg"><label>Email address</label><input type="email" id="ge" required placeholder="you@example.com"></div>
+        <div class="fg"><label>Duration</label><select id="du"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">1 hour</option></select></div>
+        <div class="fg"><label>What's this about? <span style="font-weight:400;color:var(--text-muted)">(optional)</span></label><textarea id="pu" placeholder="Partnership, follow-up, intro call..."></textarea></div>
+        <button type="submit" class="btn" id="bb"><span class="sp"></span><span class="bt">Confirm Booking</span></button>
+        <div class="alt">or <button type="button" id="cpb">copy details to clipboard</button></div>
+      </form>
+    </div>
+
+    <div class="conf" id="cp">
+      <div class="conf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <h2>You're all set!</h2>
+      <p class="cs">Your meeting with Adam has been confirmed.</p>
+      <div class="conf-cd">
+        <div class="cr"><span class="l">Date</span><span class="v" id="xd"></span></div>
+        <div class="cr"><span class="l">Time</span><span class="v" id="xt"></span></div>
+        <div class="cr"><span class="l">Duration</span><span class="v" id="xdu"></span></div>
+        <div class="cr"><span class="l">Name</span><span class="v" id="xn"></span></div>
+        <div class="cr"><span class="l">Email</span><span class="v" id="xe"></span></div>
+        <div class="cr" id="xtr" style="display:none"><span class="l">Topic</span><span class="v" id="xto"></span></div>
+      </div>
+      <div class="conf-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <div><strong>What happens next:</strong> A calendar invite has been sent to your email. Adam's team has been notified.</div>
+      </div>
+      <div class="conf-btns">
+        <button class="bo" id="xcp">Copy Summary</button>
+        <button class="bp" id="xnw">Book Another</button>
+      </div>
+      <div class="contact-sec">
+        <div class="label">Need to reschedule or cancel?</div>
+        <p>Please contact Adam Garcia's office to make any changes to your booking. We'll handle the rescheduling for you.</p>
+        <button class="contact-btn" id="contact-email" onclick="window.location.href='mailto:cio@elitetrade.club?subject=Booking Change Request&body=Hi,%0A%0AI would like to request a change to my booking with Adam Garcia.%0A%0ABooking details:%0ADate: '+document.getElementById('xd').textContent+'%0ATime: '+document.getElementById('xt').textContent+'%0AName: '+document.getElementById('xn').textContent+'%0A%0ARequested change: '">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+          Contact: cio@elitetrade.club
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer contact (always visible) -->
+  <div class="ftr">
+    <div class="ftr-title">Need help?</div>
+    <p>For rescheduling, cancellations, or questions about your booking, reach out to Adam Garcia's office. We'll take care of everything.</p>
+    <a class="ftr-email" href="mailto:cio@elitetrade.club?subject=Booking Inquiry - Adam Garcia&body=Hi,%0A%0AI have a question about booking a call with Adam Garcia.%0A%0A">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
+      cio@elitetrade.club
+    </a>
+  </div>
+
+  <div class="pow">Real-time availability from Google Calendar</div>
+</div>
+
+<!-- Double Booking Modal -->
+<div class="modal-bg" id="dbl-modal">
+  <div class="modal">
+    <div class="modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+    <h3>Time Slot Unavailable</h3>
+    <p id="dbl-msg">This time slot was just booked by someone else. Please select a different time.</p>
+    <div class="modal-btns">
+      <button class="bo" onclick="document.getElementById('dbl-modal').classList.remove('show')">Close</button>
+      <button class="bp" id="dbl-pick" onclick="document.getElementById('dbl-modal').classList.remove('show');document.getElementById('ib').click();">Pick Another Time</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+var API='https://script.google.com/macros/s/AKfycbzkEgAYS8Lr2nlyr1ExgPZsX_7LdRvpp0p4oYKvkgkcjJS85bgGpvsI1iJ60JH3Y0YU/exec';
+var AM=['9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM'];
+var PMt=['1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM'];
+var AT=AM.concat(PMt);
+var BD=[0,6];
+var today=new Date(),cy=today.getFullYear(),cmo=today.getMonth(),sd=null,st=null;
+var cache={};
+var $=document.getElementById.bind(document);
+var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function step(n){
+$('p1').classList.toggle('show',n===1);$('p2').classList.toggle('show',n===2);$('p3').classList.toggle('show',n===3);
+$('d1').className='stp'+(n===1?' on':n>1?' ok':'');
+$('d2').className='stp'+(n===2?' on':n>2?' ok':'');
+$('d3').className='stp'+(n===3?' on':'');
+$('cp').classList.remove('show');
+}
+
+function tk(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+function loadMonth(m,y,cb){
+var key=y+'-'+m;
+if(cache[key]){cb(cache[key]);return;}
+fetch(API+'?action=availability&month='+m+'&year='+y).then(function(r){return r.json()}).then(function(d){
+if(d.success){cache[key]=d;cb(d);}else{cb(null);}
+}).catch(function(){cb(null);});
+}
+
+function rc(){
+$('cm').textContent=MN[cmo]+' '+cy;
+var g=$('cg');g.innerHTML='<div style="grid-column:1/-1;padding:20px;text-align:center"><div class="skel" style="width:50%;margin:6px auto"></div><div class="skel" style="width:70%;margin:6px auto"></div><div class="skel" style="width:60%;margin:6px auto"></div></div>';
+loadMonth(cmo,cy,function(data){
+g.innerHTML='';
+for(var i=0;i<7;i++){var h=document.createElement('div');h.className='ch';h.textContent=DN[i];g.appendChild(h);}
+var f=new Date(cy,cmo,1).getDay(),dm=new Date(cy,cmo+1,0).getDate();
+for(var e=0;e<f;e++){var mt=document.createElement('div');mt.className='cd mt';g.appendChild(mt);}
+var bD=data?data.busyDates:[];var bS=data?data.busySlots:{};
+for(var d=1;d<=dm;d++){
+var btn=document.createElement('button');btn.className='cd';btn.textContent=d;btn.type='button';
+var dt=new Date(cy,cmo,d);var ip=dt<new Date(today.getFullYear(),today.getMonth(),today.getDate());
+var iw=BD.indexOf(dt.getDay())!==-1;var dk=tk(dt);var ib=bD.indexOf(dk)!==-1;
+var bl=bS[dk]||[];var oc=0;
+if(!ip&&!iw&&!ib){for(var j=0;j<AT.length;j++){if(bl.indexOf(AT[j])===-1)oc++;}}
+if(dt.toDateString()===today.toDateString())btn.classList.add('now');
+if(ip||iw||ib||oc===0){btn.classList.add('off');btn.disabled=true;}
+if(sd&&dt.toDateString()===sd.toDateString())btn.classList.add('sel');
+(function(dd,dk2,b){btn.addEventListener('click',function(){sd=dd;st=null;rc();goTime(dk2,b);});})(dt,dk,bl);
+g.appendChild(btn);
+}
+});
+}
+
+function goTime(dk,blocked){
+step(2);
+$('tdp').textContent=sd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+var c=$('tgs');c.innerHTML='';
+var oAM=AM.filter(function(t){return blocked.indexOf(t)===-1;});
+var oPM=PMt.filter(function(t){return blocked.indexOf(t)===-1;});
+function addG(label,ico,times){
+if(!times.length)return;
+var s=document.createElement('div');s.className='tsec';
+var l=document.createElement('div');l.className='tlbl';l.innerHTML=ico+' '+label;s.appendChild(l);
+var r=document.createElement('div');r.className='tgrid';
+for(var i=0;i<times.length;i++){(function(t){
+var p=document.createElement('button');p.type='button';p.className='tp';if(st===t)p.classList.add('sel');p.textContent=t;
+p.addEventListener('click',function(){st=t;goTime(dk,blocked);setTimeout(goInfo,150);});
+r.appendChild(p);
+})(times[i]);}
+s.appendChild(r);c.appendChild(s);
+}
+addG('Morning','<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>',oAM);
+addG('Afternoon','<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.22 10.22l1.42 1.42M1 18h2M21 18h2M18.36 11.64l1.42-1.42"/></svg>',oPM);
+}
+
+function goInfo(){
+step(3);
+$('pd').textContent=sd.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+$('ptt').textContent=st+' ET';
+}
+
+$('tb').addEventListener('click',function(){sd=null;st=null;step(1);rc();});
+$('ib').addEventListener('click',function(){st=null;step(2);var dk=tk(sd);var data=cache[cy+'-'+cmo];var bl=data&&data.busySlots[dk]?data.busySlots[dk]:[];goTime(dk,bl);});
+
+$('bf').addEventListener('submit',function(ev){
+ev.preventDefault();if(!sd||!st)return;
+var bb=$('bb');bb.disabled=true;bb.classList.add('ld');
+var payload={action:'book',date:tk(sd),time:st,duration:$('du').value,name:$('gn').value.trim(),email:$('ge').value.trim(),purpose:$('pu').value.trim()};
+fetch(API,{method:'POST',body:JSON.stringify(payload)}).then(function(r){return r.json()}).then(function(d){
+bb.disabled=false;bb.classList.remove('ld');
+if(d.success){showConf(payload,d);}
+else if(d.error&&d.error.indexOf('Slot')!==-1){
+  // Double booking detected
+  $('dbl-msg').textContent='This time slot ('+st+' on '+sd.toLocaleDateString('en-US',{month:'short',day:'numeric'})+') was just booked by someone else. Please select a different time.';
+  $('dbl-modal').classList.add('show');
+  // Clear cache so availability refreshes
+  cache={};
+}
+else{alert(d.error||'Could not book. Try another slot.');}
+}).catch(function(){bb.disabled=false;bb.classList.remove('ld');alert('Network error. Please try again.');});
+});
+
+function showConf(p,resp){
+$('p1').classList.remove('show');$('p2').classList.remove('show');$('p3').classList.remove('show');
+$('cp').classList.add('show');
+$('xd').textContent=sd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+$('xt').textContent=st+' (Eastern Time)';$('xdu').textContent=p.duration+' min';
+$('xn').textContent=p.name;$('xe').textContent=p.email;
+if(p.purpose){$('xto').textContent=p.purpose;$('xtr').style.display='';}else{$('xtr').style.display='none';}
+cache={};
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function flash(){var t=$('toast');t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2000);}
+
+$('cpb').addEventListener('click',function(){
+if(!sd||!st)return;
+var t='Meeting with Adam Garcia\nDate: '+sd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'\nTime: '+st+' ET\nName: '+$('gn').value+'\nEmail: '+$('ge').value;
+try{navigator.clipboard.writeText(t).then(flash);}catch(e){}
+});
+
+$('xcp').addEventListener('click',function(){
+var l=['Meeting with Adam Garcia','','Date: '+$('xd').textContent,'Time: '+$('xt').textContent,'Duration: '+$('xdu').textContent,'Name: '+$('xn').textContent,'Email: '+$('xe').textContent];
+if($('xtr').style.display!=='none')l.push('Topic: '+$('xto').textContent);
+l.push('','To reschedule or cancel, email: cio@elitetrade.club');
+try{navigator.clipboard.writeText(l.join('\n')).then(flash);}catch(e){}
+});
+
+$('xnw').addEventListener('click',function(){$('cp').classList.remove('show');sd=null;st=null;$('bf').reset();step(1);rc();window.scrollTo({top:0,behavior:'smooth'});});
+
+$('pm').addEventListener('click',function(){cmo--;if(cmo<0){cmo=11;cy--;}rc();});
+$('nm').addEventListener('click',function(){cmo++;if(cmo>11){cmo=0;cy++;}rc();});
+
+step(1);rc();
+</script>
+</body>
+</html>
