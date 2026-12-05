@@ -4,391 +4,475 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Book a Call with Adam Garcia</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='14' fill='%23fff'%3EAG%3C/text%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23111827'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='15' fill='%23fff'%3EAG%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--blue:#2563eb;--blue-hover:#1d4ed8;--blue-soft:rgba(37,99,235,.06);--blue-ring:rgba(37,99,235,.18);--green:#16a34a;--green-soft:rgba(22,163,74,.06);--red:#dc2626;--red-soft:rgba(220,38,38,.06);--amber:#d97706;--amber-soft:rgba(217,119,6,.06);--bg:#f8f9fb;--card:#fff;--text:#111827;--text-mid:#4b5563;--text-muted:#9ca3af;--border:#e5e7eb;--border-light:#f3f4f6;--radius:16px;--shadow:0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.03);--shadow-md:0 4px 12px rgba(0,0,0,.06);--shadow-lg:0 8px 30px rgba(0,0,0,.08)}
-body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+:root{
+  --ink:#16181d;
+  --ink-2:#555a63;
+  --ink-3:#8b9099;
+  --line:#e3e5e9;
+  --line-2:#f0f1f3;
+  --paper:#fff;
+  --bg:#f7f7f5;
+  --accent:#1a3d8f;
+  --accent-wash:#f2f5fb;
+  --r:6px;
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px;-webkit-font-smoothing:antialiased}
 
-.wrap{max-width:520px;margin:0 auto;padding:24px 16px 32px;min-height:100vh;display:flex;flex-direction:column}
+.shell{max-width:600px;margin:0 auto;padding:56px 24px 72px}
 
-/* Header */
-.hdr{display:flex;align-items:center;gap:14px;margin-bottom:20px}
-.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1e40af);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 2px 8px rgba(37,99,235,.25)}
-.hdr-info h1{font-size:1.2rem;font-weight:700;letter-spacing:-.01em}
-.hdr-tag{font-size:.75rem;color:var(--blue);font-weight:600;margin-top:1px}
-.hdr-sub{font-size:.72rem;color:var(--text-muted);margin-top:2px;display:flex;align-items:center;gap:4px}
-.hdr-sub svg{width:12px;height:12px}
-.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+/* ---- Masthead ---- */
+.mast{padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.mast-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mast h1{font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.mast .role{font-size:14px;color:var(--ink-2);margin-top:3px}
+.mast .meta{font-size:13px;color:var(--ink-3);white-space:nowrap}
 
-/* Card */
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;flex:1}
+/* ---- Progress rail ---- */
+.rail{display:flex;gap:28px;margin-bottom:26px;font-size:13px}
+.rail span{color:var(--ink-3);padding-bottom:7px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.rail span.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+.rail span.done{color:var(--ink-2);border-bottom-color:var(--line)}
 
-/* Steps */
-.steps{display:flex;gap:4px;padding:14px 18px 0}
-.stp{flex:1;height:3px;border-radius:2px;background:var(--border-light);transition:background .4s}
-.stp.on{background:var(--blue)}.stp.ok{background:var(--green)}
-
-/* Panels */
-.pnl{padding:18px;display:none;animation:fadeUp .3s ease}
+/* ---- Panels ---- */
+.pnl{display:none}
 .pnl.show{display:block}
-@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
-/* Back + title */
-.pnl-hdr{display:flex;align-items:center;gap:8px;margin-bottom:14px}
-.back{background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:.8rem;font-family:inherit;display:flex;align-items:center;gap:3px;padding:5px 8px;border-radius:6px;transition:all .15s}
-.back:hover{background:var(--blue-soft);color:var(--blue)}
-.back svg{width:14px;height:14px}
-.pnl-t{font-size:.9rem;font-weight:600}
+.lead{font-size:16px;font-weight:500;margin-bottom:18px;letter-spacing:-.01em}
+.lead .sub{font-weight:400;color:var(--ink-3);font-size:14px;margin-left:8px}
 
-/* Calendar */
-.cnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.cnav button{background:none;border:1px solid var(--border);cursor:pointer;color:var(--text-mid);width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .15s}
-.cnav button:hover{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
-.cmo{font-weight:600;font-size:.9rem}
-.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center}
-.ch{font-size:.65rem;font-weight:600;color:var(--text-muted);padding:6px 0 4px;text-transform:uppercase;letter-spacing:.5px}
-.cd{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:10px;font-size:.82rem;cursor:pointer;border:none;background:none;color:var(--text);font-family:inherit;transition:all .2s;font-weight:500;position:relative}
-.cd:hover:not(.off):not(.sel){background:var(--blue-soft);color:var(--blue)}
-.cd.now{color:var(--blue);font-weight:700}
-.cd.now::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--blue)}
-.cd.sel{background:var(--blue);color:#fff;font-weight:600;box-shadow:0 2px 8px var(--blue-ring)}
-.cd.off{color:var(--border);cursor:default}
-.cd.mt{visibility:hidden}
+.back{background:none;border:none;padding:0;margin-bottom:14px;cursor:pointer;font:inherit;font-size:13px;color:var(--ink-3);display:inline-block}
+.back:hover{color:var(--ink)}
 
-/* Time */
-.tsec{margin-bottom:14px}
-.tsec:last-child{margin-bottom:0}
-.tlbl{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin-bottom:6px;display:flex;align-items:center;gap:6px}
-.tlbl svg{width:13px;height:13px;opacity:.5}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
-.tp{padding:9px 6px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-family:inherit;font-size:.8rem;cursor:pointer;font-weight:500;transition:all .2s;text-align:center}
-.tp:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft);transform:translateY(-1px)}
-.tp.sel{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600;box-shadow:0 2px 6px var(--blue-ring)}
+/* ---- Calendar ---- */
+.cal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-mo{font-size:15px;font-weight:500;letter-spacing:-.01em}
+.cal-arrows{display:flex;gap:2px}
+.cal-arrows button{width:28px;height:28px;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);cursor:pointer;color:var(--ink-2);font:inherit;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
+.cal-arrows button:hover{border-color:var(--ink-3);color:var(--ink)}
+.cal-arrows button:disabled{opacity:.35;cursor:default}
+.cal-arrows button:disabled:hover{border-color:var(--line);color:var(--ink-2)}
 
-/* Form */
-.sel-bar{display:flex;align-items:center;justify-content:space-between;background:var(--blue-soft);border:1px solid rgba(37,99,235,.12);border-radius:10px;padding:10px 14px;margin-bottom:16px}
-.sel-bar .dt{font-weight:600;font-size:.84rem}.sel-bar .tm{color:var(--blue);font-weight:600;font-size:.84rem}
-.fg{margin-bottom:12px}
-.fg label{display:block;font-size:.74rem;font-weight:600;margin-bottom:4px;color:var(--text-mid)}
-.fg input,.fg select,.fg textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-family:inherit;font-size:.85rem;transition:all .2s}
-.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-ring)}
-.fg input::placeholder,.fg textarea::placeholder{color:var(--text-muted)}
-.fg textarea{resize:vertical;min-height:52px}
-.fg select{cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239CA3AF' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
-.btn{width:100%;padding:12px;border:none;border-radius:10px;background:var(--blue);color:#fff;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn:hover{background:var(--blue-hover);transform:translateY(-1px);box-shadow:var(--shadow-md)}
-.btn:active{transform:translateY(0)}
-.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.btn .sp{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
-.btn.ld .sp{display:block}
-.btn.ld .bt{display:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.alt{text-align:center;margin-top:10px;font-size:.74rem;color:var(--text-muted)}
-.alt button{background:none;border:none;color:var(--blue);font-family:inherit;font-size:.74rem;cursor:pointer;text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.gh{font-size:11px;font-weight:500;color:var(--ink-3);text-align:center;padding-bottom:8px}
+.day{aspect-ratio:1;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);font:inherit;font-size:14px;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .12s,background .12s}
+.day:hover:not(:disabled){border-color:var(--ink-3)}
+.day.pick{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:500}
+.day:disabled{background:transparent;border-color:transparent;color:#c7cad0;cursor:default}
+.day.blank{border:none;background:none;cursor:default}
+.day.today:not(.pick){font-weight:600}
 
-/* Confirmation */
-.conf{display:none;padding:18px;animation:fadeUp .4s ease}
-.conf.show{display:block}
-.conf-ic{width:56px;height:56px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;animation:popIn .5s cubic-bezier(.175,.885,.32,1.275)}
-@keyframes popIn{0%{transform:scale(0)}100%{transform:scale(1)}}
-.conf-ic svg{width:28px;height:28px;color:#fff}
-.conf h2{text-align:center;font-size:1.15rem;font-weight:700;margin-bottom:3px}
-.conf .cs{text-align:center;color:var(--text-muted);font-size:.82rem;margin-bottom:18px}
-.conf-cd{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:14px}
-.cr{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border-light);font-size:.82rem}
-.cr:last-child{border:none}
-.cr .l{color:var(--text-muted)}.cr .v{font-weight:600;text-align:right;max-width:60%;word-break:break-word}
-.conf-note{background:var(--green-soft);border:1px solid rgba(22,163,74,.1);border-radius:10px;padding:12px 14px;font-size:.78rem;color:var(--text-mid);margin-bottom:14px;display:flex;gap:8px}
-.conf-note svg{width:16px;height:16px;color:var(--green);flex-shrink:0;margin-top:1px}
-.conf-btns{display:flex;gap:8px;margin-bottom:16px}
-.conf-btns button{flex:1;padding:10px;border-radius:8px;font-family:inherit;font-size:.8rem;cursor:pointer;font-weight:500;transition:all .15s}
-.bo{background:none;border:1.5px solid var(--border);color:var(--text)}
-.bo:hover{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
-.bp{background:var(--blue);border:none;color:#fff;font-weight:600}
-.bp:hover{background:var(--blue-hover)}
+.note{font-size:13px;color:var(--ink-3);margin-top:16px}
 
-/* Reschedule/Contact Section */
-.contact-sec{border-top:1px solid var(--border-light);padding-top:14px;margin-top:4px}
-.contact-sec .label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted);margin-bottom:8px}
-.contact-sec p{font-size:.78rem;color:var(--text-mid);margin-bottom:10px;line-height:1.5}
-.contact-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:none;color:var(--text);font-family:inherit;font-size:.8rem;cursor:pointer;font-weight:500;transition:all .15s}
-.contact-btn:hover{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
-.contact-btn svg{width:14px;height:14px}
+/* ---- Times ---- */
+.tblock{margin-bottom:22px}
+.tblock:last-child{margin-bottom:0}
+.tblock h3{font-size:13px;font-weight:500;color:var(--ink-2);margin-bottom:9px}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:6px}
+.slot{padding:10px 8px;border:1px solid var(--line);background:var(--paper);border-radius:var(--r);font:inherit;font-size:14px;color:var(--ink);cursor:pointer;transition:border-color .12s,background .12s}
+.slot:hover{border-color:var(--ink-3)}
+.slot.pick{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:500}
 
-/* Double booking modal */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;animation:fadeIn .2s}
-.modal-bg.show{display:flex}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal{background:var(--card);border-radius:var(--radius);padding:24px;max-width:380px;width:100%;box-shadow:var(--shadow-lg);animation:popIn .3s ease}
-.modal-icon{width:48px;height:48px;border-radius:50%;background:var(--amber-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
-.modal-icon svg{width:24px;height:24px;color:var(--amber)}
-.modal h3{text-align:center;font-size:1rem;font-weight:700;margin-bottom:4px}
-.modal p{text-align:center;font-size:.82rem;color:var(--text-mid);margin-bottom:16px;line-height:1.5}
-.modal-btns{display:flex;gap:8px}
-.modal-btns button{flex:1;padding:10px;border-radius:8px;font-family:inherit;font-size:.82rem;cursor:pointer;font-weight:500}
+/* ---- Form ---- */
+.recap{border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:var(--paper)}
+.recap .d{font-size:14px;font-weight:500}
+.recap .t{font-size:14px;color:var(--ink-2)}
 
-/* Footer contact section (always visible) */
-.ftr{margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
-.ftr-title{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted);margin-bottom:6px}
-.ftr p{font-size:.78rem;color:var(--text-mid);line-height:1.5;margin-bottom:10px}
-.ftr-email{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:none;color:var(--text);font-family:inherit;font-size:.8rem;cursor:pointer;font-weight:500;transition:all .15s}
-.ftr-email:hover{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
-.ftr-email svg{width:14px;height:14px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.field .opt{font-weight:400;color:var(--ink-3)}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);font:inherit;font-size:14px;color:var(--ink);background:var(--paper);transition:border-color .12s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink)}
+.field input::placeholder,.field textarea::placeholder{color:#b4b8bf}
+.field textarea{resize:vertical;min-height:72px;line-height:1.5}
+.field select{-webkit-appearance:none;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg width='9' height='6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l3.5 3.5L8 1' stroke='%238b9099' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
 
-/* Powered by */
-.pow{text-align:center;padding:14px;font-size:.68rem;color:var(--text-muted);opacity:.5}
+.submit{width:100%;padding:12px;border:none;border-radius:var(--r);background:var(--ink);color:#fff;font:inherit;font-size:14px;font-weight:500;cursor:pointer;margin-top:4px}
+.submit:hover{background:#000}
+.submit:disabled{opacity:.45;cursor:default}
+.submit:disabled:hover{background:var(--ink)}
 
-/* Toast */
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--text);color:#fff;padding:8px 20px;border-radius:20px;font-size:.8rem;font-weight:500;opacity:0;pointer-events:none;transition:all .3s;box-shadow:var(--shadow-lg);z-index:200}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.err{font-size:13px;color:#a3261f;background:#fdf3f2;border:1px solid #f3d6d3;border-radius:var(--r);padding:11px 13px;margin-bottom:16px;display:none}
+.err.show{display:block}
 
-/* Loading skeleton */
-.skel{background:linear-gradient(90deg,var(--border-light) 25%,#eee 50%,var(--border-light) 75%);background-size:200%;animation:shimmer 1.5s infinite;border-radius:6px;height:16px}
-@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* ---- Confirmation ---- */
+.done-head{padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.done-head h2{font-size:19px;font-weight:600;letter-spacing:-.02em;margin-bottom:5px}
+.done-head p{font-size:14px;color:var(--ink-2)}
 
-@media(max-width:480px){
-  .wrap{padding:16px 12px 24px}
-  .tgrid{grid-template-columns:repeat(3,1fr)}
-  .avatar{width:44px;height:44px;font-size:.95rem}
-  .hdr-info h1{font-size:1.05rem}
+.summary{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--paper);margin-bottom:22px}
+.sline{display:flex;justify-content:space-between;gap:16px;padding:11px 15px;font-size:14px;border-bottom:1px solid var(--line-2)}
+.sline:last-child{border-bottom:none}
+.sline .k{color:var(--ink-3);flex-shrink:0}
+.sline .v{text-align:right;font-weight:500;word-break:break-word}
+
+.block{margin-bottom:22px}
+.block h3{font-size:14px;font-weight:600;margin-bottom:6px}
+.block p{font-size:14px;color:var(--ink-2);margin-bottom:11px}
+.block p a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+
+.ghost{display:inline-block;padding:9px 15px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;text-decoration:none}
+.ghost:hover{border-color:var(--ink-3)}
+
+.actions{display:flex;gap:8px;padding-top:20px;border-top:1px solid var(--line)}
+
+/* ---- Help footer ---- */
+.help{margin-top:32px;padding-top:22px;border-top:1px solid var(--line)}
+.help h3{font-size:14px;font-weight:600;margin-bottom:5px}
+.help p{font-size:14px;color:var(--ink-2)}
+.help a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+
+/* ---- Dialog ---- */
+.scrim{position:fixed;inset:0;background:rgba(22,24,29,.42);display:none;align-items:center;justify-content:center;padding:24px;z-index:50}
+.scrim.show{display:flex}
+.dialog{background:var(--paper);border-radius:8px;padding:24px;max-width:400px;width:100%;box-shadow:0 12px 40px rgba(22,24,29,.16)}
+.dialog h3{font-size:16px;font-weight:600;margin-bottom:7px;letter-spacing:-.01em}
+.dialog p{font-size:14px;color:var(--ink-2);margin-bottom:20px}
+.dialog-actions{display:flex;gap:8px;justify-content:flex-end}
+.dialog-actions button{padding:9px 15px;border-radius:var(--r);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.dialog-actions .secondary{border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.dialog-actions .secondary:hover{border-color:var(--ink-3)}
+.dialog-actions .primary{border:none;background:var(--ink);color:#fff}
+.dialog-actions .primary:hover{background:#000}
+
+.flash{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:var(--r);font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s;z-index:60}
+.flash.show{opacity:1}
+
+@media(max-width:560px){
+  .shell{padding:32px 18px 48px}
+  .times{grid-template-columns:repeat(3,1fr)}
+  .grid{gap:3px}
+  .day{font-size:13px}
+  .mast .meta{width:100%}
+  .rail{gap:20px}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="hdr">
-    <div class="avatar">AG</div>
-    <div class="hdr-info">
-      <h1>Adam Garcia</h1>
-      <div class="hdr-tag">Founder, Elite Trade Club</div>
-      <div class="hdr-sub"><span class="live-dot"></span> Live availability &middot; Eastern Time</div>
+<div class="shell">
+
+  <header class="mast">
+    <div class="mast-row">
+      <div>
+        <h1>Adam Garcia</h1>
+        <div class="role">Founder, Elite Trade Club</div>
+      </div>
+      <div class="meta">All times Eastern (ET)</div>
     </div>
+  </header>
+
+  <nav class="rail">
+    <span class="on" id="r1">Date</span>
+    <span id="r2">Time</span>
+    <span id="r3">Details</span>
+  </nav>
+
+  <!-- 1. Date -->
+  <section class="pnl show" id="p1">
+    <div class="cal-top">
+      <div class="cal-mo" id="monthLabel"></div>
+      <div class="cal-arrows">
+        <button id="prevMo" aria-label="Previous month">&#8592;</button>
+        <button id="nextMo" aria-label="Next month">&#8594;</button>
+      </div>
+    </div>
+    <div class="grid" id="calGrid"></div>
+    <p class="note" id="calNote">Weekdays only. Dates without open slots are unavailable.</p>
+  </section>
+
+  <!-- 2. Time -->
+  <section class="pnl" id="p2">
+    <button class="back" id="backToDate">&#8592; Change date</button>
+    <div class="lead" id="timeLead"></div>
+    <div id="timeBody"></div>
+  </section>
+
+  <!-- 3. Details -->
+  <section class="pnl" id="p3">
+    <button class="back" id="backToTime">&#8592; Change time</button>
+    <div class="recap"><span class="d" id="recapDate"></span><span class="t" id="recapTime"></span></div>
+    <div class="err" id="formErr"></div>
+    <form id="bookForm">
+      <div class="field"><label for="fName">Name</label><input type="text" id="fName" required placeholder="Juan dela Cruz" autocomplete="name"></div>
+      <div class="field"><label for="fEmail">Email</label><input type="email" id="fEmail" required placeholder="you@company.com" autocomplete="email"></div>
+      <div class="field"><label for="fDur">Length</label><select id="fDur"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">60 minutes</option></select></div>
+      <div class="field"><label for="fTopic">Agenda <span class="opt">(optional)</span></label><textarea id="fTopic" placeholder="A sentence or two on what you'd like to cover."></textarea></div>
+      <button type="submit" class="submit" id="submitBtn">Confirm booking</button>
+    </form>
+  </section>
+
+  <!-- Confirmation -->
+  <section class="pnl" id="pDone">
+    <div class="done-head">
+      <h2>Booking confirmed</h2>
+      <p>A calendar invitation is on its way to your inbox.</p>
+    </div>
+    <div class="summary">
+      <div class="sline"><span class="k">Date</span><span class="v" id="sDate"></span></div>
+      <div class="sline"><span class="k">Time</span><span class="v" id="sTime"></span></div>
+      <div class="sline"><span class="k">Length</span><span class="v" id="sDur"></span></div>
+      <div class="sline"><span class="k">Name</span><span class="v" id="sName"></span></div>
+      <div class="sline"><span class="k">Email</span><span class="v" id="sEmail"></span></div>
+      <div class="sline" id="sTopicRow" style="display:none"><span class="k">Agenda</span><span class="v" id="sTopic"></span></div>
+    </div>
+    <div class="block">
+      <h3>Need to change or cancel?</h3>
+      <p>Write to Adam's office and we'll move or release the slot for you. Please don't reply to the calendar invitation.</p>
+      <a class="ghost" id="changeLink" href="#">Email the office</a>
+    </div>
+    <div class="actions">
+      <button class="ghost" id="copyBtn" type="button">Copy details</button>
+      <button class="ghost" id="againBtn" type="button">Book another</button>
+    </div>
+  </section>
+
+  <div class="help" id="helpBlock">
+    <h3>Questions before you book?</h3>
+    <p>Adam's office handles scheduling at <a href="mailto:cio@elitetrade.club?subject=Question%20about%20booking%20with%20Adam%20Garcia">cio@elitetrade.club</a>.</p>
   </div>
 
-  <div class="card">
-    <div class="steps"><div class="stp on" id="d1"></div><div class="stp" id="d2"></div><div class="stp" id="d3"></div></div>
-
-    <div class="pnl show" id="p1">
-      <div class="pnl-hdr"><div class="pnl-t">Select a Date</div></div>
-      <div class="cnav"><button id="pm"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 12L6 8l4-4"/></svg></button><span class="cmo" id="cm"></span><button id="nm"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4l4 4-4 4"/></svg></button></div>
-      <div class="cg" id="cg"></div>
-    </div>
-
-    <div class="pnl" id="p2">
-      <div class="pnl-hdr"><button class="back" id="tb"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 12L6 8l4-4"/></svg>Back</button><div class="pnl-t" id="tdp"></div></div>
-      <div id="tgs"></div>
-    </div>
-
-    <div class="pnl" id="p3">
-      <div class="pnl-hdr"><button class="back" id="ib"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 12L6 8l4-4"/></svg>Back</button><div class="pnl-t">Your Details</div></div>
-      <div class="sel-bar"><span class="dt" id="pd"></span><span class="tm" id="ptt"></span></div>
-      <form id="bf">
-        <div class="fg"><label>Your name</label><input type="text" id="gn" required placeholder="Juan dela Cruz"></div>
-        <div class="fg"><label>Email address</label><input type="email" id="ge" required placeholder="you@example.com"></div>
-        <div class="fg"><label>Duration</label><select id="du"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">1 hour</option></select></div>
-        <div class="fg"><label>What's this about? <span style="font-weight:400;color:var(--text-muted)">(optional)</span></label><textarea id="pu" placeholder="Partnership, follow-up, intro call..."></textarea></div>
-        <button type="submit" class="btn" id="bb"><span class="sp"></span><span class="bt">Confirm Booking</span></button>
-        <div class="alt">or <button type="button" id="cpb">copy details to clipboard</button></div>
-      </form>
-    </div>
-
-    <div class="conf" id="cp">
-      <div class="conf-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
-      <h2>You're all set!</h2>
-      <p class="cs">Your meeting with Adam has been confirmed.</p>
-      <div class="conf-cd">
-        <div class="cr"><span class="l">Date</span><span class="v" id="xd"></span></div>
-        <div class="cr"><span class="l">Time</span><span class="v" id="xt"></span></div>
-        <div class="cr"><span class="l">Duration</span><span class="v" id="xdu"></span></div>
-        <div class="cr"><span class="l">Name</span><span class="v" id="xn"></span></div>
-        <div class="cr"><span class="l">Email</span><span class="v" id="xe"></span></div>
-        <div class="cr" id="xtr" style="display:none"><span class="l">Topic</span><span class="v" id="xto"></span></div>
-      </div>
-      <div class="conf-note">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <div><strong>What happens next:</strong> A calendar invite has been sent to your email. Adam's team has been notified.</div>
-      </div>
-      <div class="conf-btns">
-        <button class="bo" id="xcp">Copy Summary</button>
-        <button class="bp" id="xnw">Book Another</button>
-      </div>
-      <div class="contact-sec">
-        <div class="label">Need to reschedule or cancel?</div>
-        <p>Please contact Adam Garcia's office to make any changes to your booking. We'll handle the rescheduling for you.</p>
-        <button class="contact-btn" id="contact-email" onclick="window.location.href='mailto:cio@elitetrade.club?subject=Booking Change Request&body=Hi,%0A%0AI would like to request a change to my booking with Adam Garcia.%0A%0ABooking details:%0ADate: '+document.getElementById('xd').textContent+'%0ATime: '+document.getElementById('xt').textContent+'%0AName: '+document.getElementById('xn').textContent+'%0A%0ARequested change: '">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
-          Contact: cio@elitetrade.club
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer contact (always visible) -->
-  <div class="ftr">
-    <div class="ftr-title">Need help?</div>
-    <p>For rescheduling, cancellations, or questions about your booking, reach out to Adam Garcia's office. We'll take care of everything.</p>
-    <a class="ftr-email" href="mailto:cio@elitetrade.club?subject=Booking Inquiry - Adam Garcia&body=Hi,%0A%0AI have a question about booking a call with Adam Garcia.%0A%0A">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
-      cio@elitetrade.club
-    </a>
-  </div>
-
-  <div class="pow">Real-time availability from Google Calendar</div>
 </div>
 
-<!-- Double Booking Modal -->
-<div class="modal-bg" id="dbl-modal">
-  <div class="modal">
-    <div class="modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-    <h3>Time Slot Unavailable</h3>
-    <p id="dbl-msg">This time slot was just booked by someone else. Please select a different time.</p>
-    <div class="modal-btns">
-      <button class="bo" onclick="document.getElementById('dbl-modal').classList.remove('show')">Close</button>
-      <button class="bp" id="dbl-pick" onclick="document.getElementById('dbl-modal').classList.remove('show');document.getElementById('ib').click();">Pick Another Time</button>
+<div class="scrim" id="scrim">
+  <div class="dialog">
+    <h3 id="dlgTitle">That time was just taken</h3>
+    <p id="dlgBody">Someone booked this slot moments ago. Choose another time and we'll get you in.</p>
+    <div class="dialog-actions">
+      <button class="secondary" id="dlgClose" type="button">Close</button>
+      <button class="primary" id="dlgPick" type="button">Choose another time</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast">Copied to clipboard!</div>
+<div class="flash" id="flash">Copied</div>
 
 <script>
 var API='https://script.google.com/macros/s/AKfycbzkEgAYS8Lr2nlyr1ExgPZsX_7LdRvpp0p4oYKvkgkcjJS85bgGpvsI1iJ60JH3Y0YU/exec';
+var OFFICE='cio@elitetrade.club';
 var AM=['9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM'];
-var PMt=['1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM'];
-var AT=AM.concat(PMt);
-var BD=[0,6];
-var today=new Date(),cy=today.getFullYear(),cmo=today.getMonth(),sd=null,st=null;
-var cache={};
-var $=document.getElementById.bind(document);
-var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
-var DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var PM=['1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM'];
+var ALL=AM.concat(PM);
+var WEEKEND=[0,6];
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DAYS=['S','M','T','W','T','F','S'];
 
-function step(n){
-$('p1').classList.toggle('show',n===1);$('p2').classList.toggle('show',n===2);$('p3').classList.toggle('show',n===3);
-$('d1').className='stp'+(n===1?' on':n>1?' ok':'');
-$('d2').className='stp'+(n===2?' on':n>2?' ok':'');
-$('d3').className='stp'+(n===3?' on':'');
-$('cp').classList.remove('show');
+var now=new Date();
+var viewY=now.getFullYear(), viewM=now.getMonth();
+var pickedDate=null, pickedTime=null;
+var monthCache={};
+var $=function(id){return document.getElementById(id);};
+
+function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function atMidnight(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+
+function showStep(n){
+  $('p1').classList.toggle('show',n===1);
+  $('p2').classList.toggle('show',n===2);
+  $('p3').classList.toggle('show',n===3);
+  $('pDone').classList.remove('show');
+  $('helpBlock').style.display='';
+  $('r1').className=n===1?'on':'done';
+  $('r2').className=n===2?'on':(n>2?'done':'');
+  $('r3').className=n===3?'on':'';
 }
 
-function tk(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-
-function loadMonth(m,y,cb){
-var key=y+'-'+m;
-if(cache[key]){cb(cache[key]);return;}
-fetch(API+'?action=availability&month='+m+'&year='+y).then(function(r){return r.json()}).then(function(d){
-if(d.success){cache[key]=d;cb(d);}else{cb(null);}
-}).catch(function(){cb(null);});
+function fetchMonth(m,y,cb){
+  var k=y+'-'+m;
+  if(monthCache[k]){cb(monthCache[k]);return;}
+  fetch(API+'?action=availability&month='+m+'&year='+y)
+    .then(function(r){return r.json();})
+    .then(function(d){ if(d&&d.success){monthCache[k]=d;cb(d);} else {cb(null);} })
+    .catch(function(){cb(null);});
 }
 
-function rc(){
-$('cm').textContent=MN[cmo]+' '+cy;
-var g=$('cg');g.innerHTML='<div style="grid-column:1/-1;padding:20px;text-align:center"><div class="skel" style="width:50%;margin:6px auto"></div><div class="skel" style="width:70%;margin:6px auto"></div><div class="skel" style="width:60%;margin:6px auto"></div></div>';
-loadMonth(cmo,cy,function(data){
-g.innerHTML='';
-for(var i=0;i<7;i++){var h=document.createElement('div');h.className='ch';h.textContent=DN[i];g.appendChild(h);}
-var f=new Date(cy,cmo,1).getDay(),dm=new Date(cy,cmo+1,0).getDate();
-for(var e=0;e<f;e++){var mt=document.createElement('div');mt.className='cd mt';g.appendChild(mt);}
-var bD=data?data.busyDates:[];var bS=data?data.busySlots:{};
-for(var d=1;d<=dm;d++){
-var btn=document.createElement('button');btn.className='cd';btn.textContent=d;btn.type='button';
-var dt=new Date(cy,cmo,d);var ip=dt<new Date(today.getFullYear(),today.getMonth(),today.getDate());
-var iw=BD.indexOf(dt.getDay())!==-1;var dk=tk(dt);var ib=bD.indexOf(dk)!==-1;
-var bl=bS[dk]||[];var oc=0;
-if(!ip&&!iw&&!ib){for(var j=0;j<AT.length;j++){if(bl.indexOf(AT[j])===-1)oc++;}}
-if(dt.toDateString()===today.toDateString())btn.classList.add('now');
-if(ip||iw||ib||oc===0){btn.classList.add('off');btn.disabled=true;}
-if(sd&&dt.toDateString()===sd.toDateString())btn.classList.add('sel');
-(function(dd,dk2,b){btn.addEventListener('click',function(){sd=dd;st=null;rc();goTime(dk2,b);});})(dt,dk,bl);
-g.appendChild(btn);
+function renderCalendar(){
+  $('monthLabel').textContent=MONTHS[viewM]+' '+viewY;
+  var atStart=(viewY===now.getFullYear()&&viewM===now.getMonth());
+  $('prevMo').disabled=atStart;
+
+  var g=$('calGrid');
+  g.innerHTML='';
+  for(var i=0;i<7;i++){var h=document.createElement('div');h.className='gh';h.textContent=DAYS[i];g.appendChild(h);}
+  $('calNote').textContent='Loading availability…';
+
+  fetchMonth(viewM,viewY,function(data){
+    g.innerHTML='';
+    for(var i=0;i<7;i++){var h=document.createElement('div');h.className='gh';h.textContent=DAYS[i];g.appendChild(h);}
+
+    var lead=new Date(viewY,viewM,1).getDay();
+    var total=new Date(viewY,viewM+1,0).getDate();
+    for(var b=0;b<lead;b++){var sp=document.createElement('div');sp.className='day blank';g.appendChild(sp);}
+
+    var busyDates=(data&&data.busyDates)||[];
+    var busySlots=(data&&data.busySlots)||{};
+    var openDays=0;
+
+    for(var d=1;d<=total;d++){
+      var dt=new Date(viewY,viewM,d);
+      var k=key(dt);
+      var past=dt<atMidnight(now);
+      var weekend=WEEKEND.indexOf(dt.getDay())!==-1;
+      var dayBusy=busyDates.indexOf(k)!==-1;
+      var blocked=busySlots[k]||[];
+      var free=0;
+      if(!past&&!weekend&&!dayBusy){
+        for(var j=0;j<ALL.length;j++){ if(blocked.indexOf(ALL[j])===-1) free++; }
+      }
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='day';
+      btn.textContent=d;
+      if(dt.toDateString()===now.toDateString()) btn.classList.add('today');
+      if(past||weekend||dayBusy||free===0){ btn.disabled=true; }
+      else { openDays++; }
+      if(pickedDate&&dt.toDateString()===pickedDate.toDateString()) btn.classList.add('pick');
+      (function(dd,kk,bl){
+        btn.addEventListener('click',function(){ pickedDate=dd; pickedTime=null; renderCalendar(); goTimes(kk,bl); });
+      })(dt,k,blocked);
+      g.appendChild(btn);
+    }
+
+    if(!data){ $('calNote').textContent='Availability couldn’t be loaded. Refresh the page, or email the office below.'; }
+    else if(openDays===0){ $('calNote').textContent='No openings this month. Try the next one.'; }
+    else { $('calNote').textContent='Weekdays only. Dates without open slots are unavailable.'; }
+  });
 }
+
+function goTimes(k,blocked){
+  showStep(2);
+  var label=pickedDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  var openAM=AM.filter(function(t){return blocked.indexOf(t)===-1;});
+  var openPM=PM.filter(function(t){return blocked.indexOf(t)===-1;});
+  var count=openAM.length+openPM.length;
+  $('timeLead').innerHTML=label+'<span class="sub">'+count+(count===1?' slot':' slots')+' open</span>';
+
+  var body=$('timeBody');
+  body.innerHTML='';
+  function section(title,list){
+    if(!list.length) return;
+    var wrap=document.createElement('div'); wrap.className='tblock';
+    var h=document.createElement('h3'); h.textContent=title; wrap.appendChild(h);
+    var row=document.createElement('div'); row.className='times';
+    list.forEach(function(t){
+      var b=document.createElement('button');
+      b.type='button'; b.className='slot'; b.textContent=t;
+      if(pickedTime===t) b.classList.add('pick');
+      b.addEventListener('click',function(){ pickedTime=t; goDetails(); });
+      row.appendChild(b);
+    });
+    wrap.appendChild(row); body.appendChild(wrap);
+  }
+  section('Morning',openAM);
+  section('Afternoon',openPM);
+}
+
+function goDetails(){
+  showStep(3);
+  $('recapDate').textContent=pickedDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  $('recapTime').textContent=pickedTime+' ET';
+  $('formErr').classList.remove('show');
+}
+
+$('backToDate').addEventListener('click',function(){ pickedDate=null; pickedTime=null; showStep(1); renderCalendar(); });
+$('backToTime').addEventListener('click',function(){
+  pickedTime=null;
+  var k=key(pickedDate);
+  var data=monthCache[viewY+'-'+viewM];
+  var blocked=(data&&data.busySlots[k])||[];
+  goTimes(k,blocked);
 });
-}
 
-function goTime(dk,blocked){
-step(2);
-$('tdp').textContent=sd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-var c=$('tgs');c.innerHTML='';
-var oAM=AM.filter(function(t){return blocked.indexOf(t)===-1;});
-var oPM=PMt.filter(function(t){return blocked.indexOf(t)===-1;});
-function addG(label,ico,times){
-if(!times.length)return;
-var s=document.createElement('div');s.className='tsec';
-var l=document.createElement('div');l.className='tlbl';l.innerHTML=ico+' '+label;s.appendChild(l);
-var r=document.createElement('div');r.className='tgrid';
-for(var i=0;i<times.length;i++){(function(t){
-var p=document.createElement('button');p.type='button';p.className='tp';if(st===t)p.classList.add('sel');p.textContent=t;
-p.addEventListener('click',function(){st=t;goTime(dk,blocked);setTimeout(goInfo,150);});
-r.appendChild(p);
-})(times[i]);}
-s.appendChild(r);c.appendChild(s);
-}
-addG('Morning','<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>',oAM);
-addG('Afternoon','<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.22 10.22l1.42 1.42M1 18h2M21 18h2M18.36 11.64l1.42-1.42"/></svg>',oPM);
-}
+$('prevMo').addEventListener('click',function(){ viewM--; if(viewM<0){viewM=11;viewY--;} renderCalendar(); });
+$('nextMo').addEventListener('click',function(){ viewM++; if(viewM>11){viewM=0;viewY++;} renderCalendar(); });
 
-function goInfo(){
-step(3);
-$('pd').textContent=sd.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-$('ptt').textContent=st+' ET';
-}
+$('bookForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!pickedDate||!pickedTime) return;
+  var btn=$('submitBtn');
+  btn.disabled=true; btn.textContent='Confirming…';
+  $('formErr').classList.remove('show');
 
-$('tb').addEventListener('click',function(){sd=null;st=null;step(1);rc();});
-$('ib').addEventListener('click',function(){st=null;step(2);var dk=tk(sd);var data=cache[cy+'-'+cmo];var bl=data&&data.busySlots[dk]?data.busySlots[dk]:[];goTime(dk,bl);});
+  var payload={action:'book',date:key(pickedDate),time:pickedTime,duration:$('fDur').value,
+    name:$('fName').value.trim(),email:$('fEmail').value.trim(),purpose:$('fTopic').value.trim()};
 
-$('bf').addEventListener('submit',function(ev){
-ev.preventDefault();if(!sd||!st)return;
-var bb=$('bb');bb.disabled=true;bb.classList.add('ld');
-var payload={action:'book',date:tk(sd),time:st,duration:$('du').value,name:$('gn').value.trim(),email:$('ge').value.trim(),purpose:$('pu').value.trim()};
-fetch(API,{method:'POST',body:JSON.stringify(payload)}).then(function(r){return r.json()}).then(function(d){
-bb.disabled=false;bb.classList.remove('ld');
-if(d.success){showConf(payload,d);}
-else if(d.error&&d.error.indexOf('Slot')!==-1){
-  // Double booking detected
-  $('dbl-msg').textContent='This time slot ('+st+' on '+sd.toLocaleDateString('en-US',{month:'short',day:'numeric'})+') was just booked by someone else. Please select a different time.';
-  $('dbl-modal').classList.add('show');
-  // Clear cache so availability refreshes
-  cache={};
-}
-else{alert(d.error||'Could not book. Try another slot.');}
-}).catch(function(){bb.disabled=false;bb.classList.remove('ld');alert('Network error. Please try again.');});
+  fetch(API,{method:'POST',body:JSON.stringify(payload)})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      btn.disabled=false; btn.textContent='Confirm booking';
+      if(d&&d.success){ showDone(payload); return; }
+      var msg=(d&&d.error)||'';
+      if(msg.toLowerCase().indexOf('slot')!==-1||msg.toLowerCase().indexOf('taken')!==-1){
+        monthCache={};
+        $('dlgBody').textContent=pickedTime+' on '+pickedDate.toLocaleDateString('en-US',{month:'long',day:'numeric'})+' was booked moments ago. Choose another time and we’ll get you in.';
+        $('scrim').classList.add('show');
+      } else {
+        $('formErr').textContent=msg||'That didn’t go through. Try again, or email '+OFFICE+' and we’ll book it for you.';
+        $('formErr').classList.add('show');
+      }
+    })
+    .catch(function(){
+      btn.disabled=false; btn.textContent='Confirm booking';
+      $('formErr').textContent='Couldn’t reach the calendar. Check your connection and try again, or email '+OFFICE+'.';
+      $('formErr').classList.add('show');
+    });
 });
 
-function showConf(p,resp){
-$('p1').classList.remove('show');$('p2').classList.remove('show');$('p3').classList.remove('show');
-$('cp').classList.add('show');
-$('xd').textContent=sd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-$('xt').textContent=st+' (Eastern Time)';$('xdu').textContent=p.duration+' min';
-$('xn').textContent=p.name;$('xe').textContent=p.email;
-if(p.purpose){$('xto').textContent=p.purpose;$('xtr').style.display='';}else{$('xtr').style.display='none';}
-cache={};
-window.scrollTo({top:0,behavior:'smooth'});
+function showDone(p){
+  $('p1').classList.remove('show'); $('p2').classList.remove('show'); $('p3').classList.remove('show');
+  $('pDone').classList.add('show');
+  $('helpBlock').style.display='none';
+  $('r1').className='done'; $('r2').className='done'; $('r3').className='done';
+
+  var dateStr=pickedDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  $('sDate').textContent=dateStr;
+  $('sTime').textContent=pickedTime+' Eastern';
+  $('sDur').textContent=p.duration+' minutes';
+  $('sName').textContent=p.name;
+  $('sEmail').textContent=p.email;
+  if(p.purpose){ $('sTopic').textContent=p.purpose; $('sTopicRow').style.display=''; }
+  else { $('sTopicRow').style.display='none'; }
+
+  var subject='Change request — '+p.name+', '+dateStr;
+  var body='Hello,\n\nI’d like to change the following booking with Adam Garcia.\n\n'
+    +'Date: '+dateStr+'\nTime: '+pickedTime+' ET\nLength: '+p.duration+' minutes\n'
+    +'Name: '+p.name+'\nEmail: '+p.email+'\n\nWhat I’d like to change:\n\n\nThank you.';
+  $('changeLink').href='mailto:'+OFFICE+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+
+  monthCache={};
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function flash(){var t=$('toast');t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2000);}
+function flash(){ var f=$('flash'); f.classList.add('show'); setTimeout(function(){f.classList.remove('show');},1600); }
 
-$('cpb').addEventListener('click',function(){
-if(!sd||!st)return;
-var t='Meeting with Adam Garcia\nDate: '+sd.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'\nTime: '+st+' ET\nName: '+$('gn').value+'\nEmail: '+$('ge').value;
-try{navigator.clipboard.writeText(t).then(flash);}catch(e){}
+$('copyBtn').addEventListener('click',function(){
+  var lines=['Call with Adam Garcia','',
+    'Date: '+$('sDate').textContent,
+    'Time: '+$('sTime').textContent,
+    'Length: '+$('sDur').textContent,
+    'Name: '+$('sName').textContent,
+    'Email: '+$('sEmail').textContent];
+  if($('sTopicRow').style.display!=='none') lines.push('Agenda: '+$('sTopic').textContent);
+  lines.push('','To change or cancel, email '+OFFICE+'.');
+  if(navigator.clipboard){ navigator.clipboard.writeText(lines.join('\n')).then(flash).catch(function(){}); }
 });
 
-$('xcp').addEventListener('click',function(){
-var l=['Meeting with Adam Garcia','','Date: '+$('xd').textContent,'Time: '+$('xt').textContent,'Duration: '+$('xdu').textContent,'Name: '+$('xn').textContent,'Email: '+$('xe').textContent];
-if($('xtr').style.display!=='none')l.push('Topic: '+$('xto').textContent);
-l.push('','To reschedule or cancel, email: cio@elitetrade.club');
-try{navigator.clipboard.writeText(l.join('\n')).then(flash);}catch(e){}
+$('againBtn').addEventListener('click',function(){
+  pickedDate=null; pickedTime=null;
+  $('bookForm').reset();
+  showStep(1); renderCalendar();
+  window.scrollTo({top:0,behavior:'smooth'});
 });
 
-$('xnw').addEventListener('click',function(){$('cp').classList.remove('show');sd=null;st=null;$('bf').reset();step(1);rc();window.scrollTo({top:0,behavior:'smooth'});});
+$('dlgClose').addEventListener('click',function(){ $('scrim').classList.remove('show'); });
+$('dlgPick').addEventListener('click',function(){ $('scrim').classList.remove('show'); $('backToTime').click(); });
+$('scrim').addEventListener('click',function(e){ if(e.target===this) this.classList.remove('show'); });
 
-$('pm').addEventListener('click',function(){cmo--;if(cmo<0){cmo=11;cy--;}rc();});
-$('nm').addEventListener('click',function(){cmo++;if(cmo>11){cmo=0;cy++;}rc();});
-
-step(1);rc();
+showStep(1);
+renderCalendar();
 </script>
 </body>
 </html>
