@@ -331,8 +331,8 @@ body::before{content:'';display:block;height:3px;background:var(--accent)}
 <script>
 var API='https://script.google.com/macros/s/AKfycbzkEgAYS8Lr2nlyr1ExgPZsX_7LdRvpp0p4oYKvkgkcjJS85bgGpvsI1iJ60JH3Y0YU/exec';
 var OFFICE='cio@elitetrade.club';
-var AM=['9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM'];
-var PM=['1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM'];
+var AM=['9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM'];
+var PM=['12:00 PM','12:30 PM'];
 var ALL=AM.concat(PM);
 var WEEKEND=[0,6];
 var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -451,7 +451,7 @@ function goTimes(k,blocked){
     wrap.appendChild(row); body.appendChild(wrap);
   }
   section('Morning',openAM);
-  section('Afternoon',openPM);
+  section('Midday',openPM);
 }
 
 function goDetails(){
