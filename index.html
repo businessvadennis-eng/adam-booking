@@ -172,7 +172,7 @@ body::before{content:'';display:block;height:3px;background:var(--accent)}
     </div>
   </header>
 
-  <nav class="rail">
+  <nav class="rail" id="rail">
     <span class="on" id="r1">Date</span>
     <span id="r2">Time</span>
     <span id="r3">Details</span>
@@ -212,6 +212,63 @@ body::before{content:'';display:block;height:3px;background:var(--accent)}
     </form>
   </section>
 
+  <!-- Manage an existing booking -->
+  <section class="pnl" id="pManage">
+    <div id="manageLoading" class="note" style="margin:0">Loading your booking&hellip;</div>
+
+    <div id="manageBad" style="display:none">
+      <div class="done-head">
+        <h2 id="badTitle">This link isn't valid</h2>
+        <p id="badBody">It may have already been used, or the booking was cancelled.</p>
+      </div>
+      <a class="solid" id="badBook" href="./">Book a new time</a>
+    </div>
+
+    <div id="manageGood" style="display:none">
+      <div class="done-head">
+        <h2>Your booking</h2>
+        <p>Call with Adam Garcia</p>
+      </div>
+      <div class="summary">
+        <div class="sline"><span class="k">Date</span><span class="v" id="mDate"></span></div>
+        <div class="sline"><span class="k">Time</span><span class="v" id="mTime"></span></div>
+        <div class="sline"><span class="k">Length</span><span class="v" id="mDur"></span></div>
+        <div class="sline"><span class="k">Name</span><span class="v" id="mName"></span></div>
+      </div>
+
+      <div class="block" id="mCanChange">
+        <h3>Need a different time?</h3>
+        <p>Pick a new slot and we'll move the call across. Your Google Meet link stays the same.</p>
+        <button class="solid" id="mMove" type="button">Choose a new time</button>
+      </div>
+
+      <div class="block" id="mTooLate" style="display:none">
+        <h3>Too close to the call</h3>
+        <p id="mTooLateBody">This call is less than 24 hours away, so it can't be changed here. Adam's office can still help.</p>
+        <a class="solid" id="mOffice" href="#">Contact the office</a>
+      </div>
+
+      <div class="actions" id="mCancelRow">
+        <button class="ghost" id="mCancel" type="button">Cancel this booking</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reschedule confirm -->
+  <section class="pnl" id="pMoveConfirm">
+    <button class="back" id="moveBack">&#8592; Change time</button>
+    <div class="done-head">
+      <h2>Confirm the new time</h2>
+      <p>Your call will move. Everything else stays as it is.</p>
+    </div>
+    <div class="summary">
+      <div class="sline"><span class="k">From</span><span class="v" id="moveFrom"></span></div>
+      <div class="sline"><span class="k">To</span><span class="v" id="moveTo"></span></div>
+    </div>
+    <div class="err" id="moveErr"></div>
+    <button class="submit" id="moveGo" type="button">Move my call</button>
+  </section>
+
   <!-- Confirmation -->
   <section class="pnl" id="pDone">
     <div class="done-head">
@@ -227,13 +284,26 @@ body::before{content:'';display:block;height:3px;background:var(--accent)}
       <div class="sline" id="sTopicRow" style="display:none"><span class="k">Agenda</span><span class="v" id="sTopic"></span></div>
     </div>
     <div class="block">
-      <h3>Need to change or cancel?</h3>
-      <p>Adam's office will move or release the slot for you. <strong>Please don't reply to the calendar invitation</strong> — it won't reach us.</p>
-      <a class="solid" id="changeLink" href="#">Request a change</a>
+      <h3>Need to change it?</h3>
+      <p>Reschedule or cancel yourself, up to 24 hours before the call. We've emailed you this link as well. <strong>Please don't reply to the calendar invitation</strong>, it won't reach us.</p>
+      <a class="solid" id="manageLink" href="#">Reschedule or cancel</a>
     </div>
     <div class="actions">
       <button class="ghost" id="copyBtn" type="button">Copy details</button>
       <button class="ghost" id="againBtn" type="button">Book another</button>
+    </div>
+  </section>
+
+  <!-- Cancelled -->
+  <section class="pnl" id="pCancelled">
+    <div class="done-head">
+      <h2>Booking cancelled</h2>
+      <p>The slot is open again and the calendar invitation has been withdrawn.</p>
+    </div>
+    <div class="block">
+      <h3>Changed your mind?</h3>
+      <p>You're welcome to book another time whenever suits you.</p>
+      <a class="solid" href="./">Book a new time</a>
     </div>
   </section>
 
@@ -277,12 +347,15 @@ var $=function(id){return document.getElementById(id);};
 function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function atMidnight(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
 
+var PANELS=['p1','p2','p3','pDone','pManage','pMoveConfirm','pCancelled'];
+function only(id){
+  PANELS.forEach(function(p){ $(p).classList.toggle('show', p===id); });
+}
+
 function showStep(n){
-  $('p1').classList.toggle('show',n===1);
-  $('p2').classList.toggle('show',n===2);
-  $('p3').classList.toggle('show',n===3);
-  $('pDone').classList.remove('show');
+  only(n===1?'p1':n===2?'p2':'p3');
   $('helpBlock').style.display='';
+  $('rail').style.display='';
   $('r1').className=n===1?'on':'done';
   $('r2').className=n===2?'on':(n>2?'done':'');
   $('r3').className=n===3?'on':'';
@@ -369,7 +442,10 @@ function goTimes(k,blocked){
       var b=document.createElement('button');
       b.type='button'; b.className='slot'; b.textContent=t;
       if(pickedTime===t) b.classList.add('pick');
-      b.addEventListener('click',function(){ pickedTime=t; goDetails(); });
+      b.addEventListener('click',function(){
+        pickedTime=t;
+        if(MODE==='reschedule') showMoveConfirm(); else goDetails();
+      });
       row.appendChild(b);
     });
     wrap.appendChild(row); body.appendChild(wrap);
@@ -411,11 +487,15 @@ $('bookForm').addEventListener('submit',function(e){
     .then(function(r){return r.json();})
     .then(function(d){
       btn.disabled=false; btn.textContent='Confirm booking';
-      if(d&&d.success){ showDone(payload); return; }
+      if(d&&d.success){ showDone(payload,d); return; }
       var msg=(d&&d.error)||'';
-      if(msg.toLowerCase().indexOf('slot')!==-1||msg.toLowerCase().indexOf('taken')!==-1){
+      if(msg==='slot_taken'||msg.toLowerCase().indexOf('slot')!==-1||msg.toLowerCase().indexOf('taken')!==-1){
         monthCache={};
+        $('dlgTitle').textContent='That time was just taken';
         $('dlgBody').textContent=pickedTime+' on '+pickedDate.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' was booked moments ago. Choose another time and we’ll get you in.';
+        $('dlgClose').textContent='Close';
+        $('dlgPick').textContent='Choose another time';
+        $('dlgPick').onclick=function(){ $('scrim').classList.remove('show'); $('backToTime').click(); };
         $('scrim').classList.add('show');
       } else {
         $('formErr').textContent=msg||'That didn’t go through. Try again, or use the contact button below and we’ll book it for you.';
@@ -429,9 +509,8 @@ $('bookForm').addEventListener('submit',function(e){
     });
 });
 
-function showDone(p){
-  $('p1').classList.remove('show'); $('p2').classList.remove('show'); $('p3').classList.remove('show');
-  $('pDone').classList.add('show');
+function showDone(p,resp){
+  only('pDone');
   $('helpBlock').style.display='none';
   $('r1').className='done'; $('r2').className='done'; $('r3').className='done';
 
@@ -444,11 +523,14 @@ function showDone(p){
   if(p.purpose){ $('sTopic').textContent=p.purpose; $('sTopicRow').style.display=''; }
   else { $('sTopicRow').style.display='none'; }
 
-  var subject='Change request — '+p.name+', '+dateStr;
-  var body='Hello,\n\nI’d like to change the following booking with Adam Garcia.\n\n'
-    +'Date: '+dateStr+'\nTime: '+pickedTime+' ET\nLength: '+p.duration+' minutes\n'
-    +'Name: '+p.name+'\nEmail: '+p.email+'\n\nWhat I’d like to change:\n\n\nThank you.';
-  $('changeLink').href='mailto:'+OFFICE+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  if(resp && resp.eventId && resp.token){
+    mId=resp.eventId; mTok=resp.token;
+    booking={date:key(pickedDate),time:pickedTime,duration:parseInt(p.duration,10),name:p.name,email:p.email,changeable:true,cutoffHours:CUTOFF};
+    $('manageLink').href='./?m='+encodeURIComponent(resp.eventId)+'&t='+encodeURIComponent(resp.token);
+  } else {
+    $('manageLink').href=officeMailto('Change request - '+p.name+', '+dateStr,
+      'Hello,\n\nI need to change my booking with Adam Garcia.\n\nDate: '+dateStr+'\nTime: '+pickedTime+' ET\nName: '+p.name+'\n\nWhat I need:\n\n\nThank you.');
+  }
 
   monthCache={};
   window.scrollTo({top:0,behavior:'smooth'});
@@ -469,7 +551,12 @@ $('copyBtn').addEventListener('click',function(){
 });
 
 $('againBtn').addEventListener('click',function(){
-  pickedDate=null; pickedTime=null;
+  MODE='book'; pickedDate=null; pickedTime=null;
+  mId=null; mTok=null; booking=null;
+  monthCache={};
+  if(window.history.replaceState) window.history.replaceState({},'',window.location.pathname);
+  document.querySelector('#pDone .done-head h2').textContent='Booking confirmed';
+  document.querySelector('#pDone .done-head p').textContent='A calendar invitation is on its way to your inbox.';
   $('bookForm').reset();
   showStep(1); renderCalendar();
   window.scrollTo({top:0,behavior:'smooth'});
@@ -480,11 +567,194 @@ $('askLink').href='mailto:'+OFFICE
   +'&body='+encodeURIComponent('Hello,\n\nI have a question before booking a call with Adam Garcia.\n\n\n\nThank you.');
 
 $('dlgClose').addEventListener('click',function(){ $('scrim').classList.remove('show'); });
-$('dlgPick').addEventListener('click',function(){ $('scrim').classList.remove('show'); $('backToTime').click(); });
 $('scrim').addEventListener('click',function(e){ if(e.target===this) this.classList.remove('show'); });
+/* dlgPick's action is assigned per use via .onclick */
 
-showStep(1);
-renderCalendar();
+/* ===================== manage an existing booking ===================== */
+
+var MODE='book';          // 'book' | 'reschedule'
+var booking=null;         // the loaded booking when managing
+var mId=null, mTok=null;
+
+function prettyDate(ymd){
+  var p=ymd.split('-');
+  return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+}
+
+function officeMailto(subject,body){
+  return 'mailto:'+OFFICE+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
+
+function badLink(title,body){
+  $('manageLoading').style.display='none';
+  $('manageGood').style.display='none';
+  $('manageBad').style.display='';
+  $('badTitle').textContent=title;
+  $('badBody').textContent=body;
+}
+
+function loadManage(id,tok){
+  only('pManage');
+  $('rail').style.display='none';
+  $('helpBlock').style.display='none';
+  $('manageLoading').style.display='';
+  $('manageGood').style.display='none';
+  $('manageBad').style.display='none';
+
+  fetch(API+'?action=lookup&eventId='+encodeURIComponent(id)+'&token='+encodeURIComponent(tok))
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(!d || !d.success){
+        if(d && d.error==='invalid_link') badLink('This link isn’t valid','Check that you copied the whole link from your confirmation email.');
+        else badLink('Booking not found','It looks like this call was already cancelled.');
+        return;
+      }
+      booking=d;
+      $('manageLoading').style.display='none';
+      $('manageGood').style.display='';
+      $('mDate').textContent=prettyDate(d.date);
+      $('mTime').textContent=d.time+' Eastern';
+      $('mDur').textContent=d.duration+' minutes';
+      $('mName').textContent=d.name;
+
+      if(d.changeable){
+        $('mCanChange').style.display='';
+        $('mTooLate').style.display='none';
+        $('mCancelRow').style.display='';
+      } else {
+        $('mCanChange').style.display='none';
+        $('mTooLate').style.display='';
+        $('mCancelRow').style.display='none';
+        $('mTooLateBody').textContent='This call is less than '+d.cutoffHours+' hours away, so it can’t be changed here. Adam’s office can still help.';
+        $('mOffice').href=officeMailto(
+          'Change request - '+d.name+', '+prettyDate(d.date),
+          'Hello,\n\nI need to change my call with Adam Garcia.\n\nWhen: '+prettyDate(d.date)+' at '+d.time+' ET\nName: '+d.name+'\n\nWhat I need:\n\n\nThank you.');
+      }
+    })
+    .catch(function(){ badLink('Couldn’t load your booking','Check your connection and try the link again.'); });
+}
+
+/* start a reschedule: reuse the date + time pickers */
+$('mMove').addEventListener('click',function(){
+  MODE='reschedule';
+  pickedDate=null; pickedTime=null; monthCache={};
+  var p=booking.date.split('-');
+  viewY=+p[0]; viewM=+p[1]-1;
+  var start=new Date(now.getFullYear(),now.getMonth(),1);
+  if(new Date(viewY,viewM,1)<start){ viewY=now.getFullYear(); viewM=now.getMonth(); }
+  showStep(1);
+  renderCalendar();
+});
+
+function showMoveConfirm(){
+  only('pMoveConfirm');
+  $('rail').style.display='none';
+  $('helpBlock').style.display='none';
+  $('moveErr').classList.remove('show');
+  $('moveFrom').textContent=prettyDate(booking.date)+' at '+booking.time+' ET';
+  $('moveTo').textContent=pickedDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' at '+pickedTime+' ET';
+}
+
+$('moveBack').addEventListener('click',function(){
+  pickedTime=null;
+  showStep(2);
+  var k=key(pickedDate);
+  var data=monthCache[viewY+'-'+viewM];
+  goTimes(k,(data&&data.busySlots[k])||[]);
+});
+
+$('moveGo').addEventListener('click',function(){
+  var b=$('moveGo');
+  b.disabled=true; b.textContent='Moving…';
+  $('moveErr').classList.remove('show');
+
+  fetch(API,{method:'POST',body:JSON.stringify({
+    action:'reschedule', eventId:mId, token:mTok,
+    date:key(pickedDate), time:pickedTime, duration:booking.duration
+  })})
+  .then(function(r){return r.json();})
+  .then(function(d){
+    b.disabled=false; b.textContent='Move my call';
+    if(d && d.success){
+      booking.date=d.date; booking.time=d.time; booking.duration=d.duration;
+      monthCache={};
+      only('pDone');
+      $('rail').style.display='none';
+      $('helpBlock').style.display='none';
+      document.querySelector('#pDone .done-head h2').textContent='Your call has been moved';
+      document.querySelector('#pDone .done-head p').textContent='An updated calendar invitation is on its way.';
+      $('sDate').textContent=prettyDate(d.date);
+      $('sTime').textContent=d.time+' Eastern';
+      $('sDur').textContent=d.duration+' minutes';
+      $('sName').textContent=booking.name;
+      $('sEmail').textContent=booking.email;
+      $('sTopicRow').style.display='none';
+      $('manageLink').href='./?m='+encodeURIComponent(mId)+'&t='+encodeURIComponent(mTok);
+      window.scrollTo({top:0,behavior:'smooth'});
+      return;
+    }
+    var msg='That didn’t go through. Try again.';
+    if(d && d.error==='slot_taken') msg='Someone just took that slot. Go back and pick another time.';
+    if(d && d.error==='too_late') msg='This call is now inside the '+CUTOFF+'-hour window, so it can’t be moved here. Please email the office.';
+    if(d && d.error==='not_found') msg='This booking no longer exists. It may have been cancelled.';
+    if(d && d.error==='invalid_link') msg='This link isn’t valid any more.';
+    $('moveErr').textContent=msg;
+    $('moveErr').classList.add('show');
+  })
+  .catch(function(){
+    b.disabled=false; b.textContent='Move my call';
+    $('moveErr').textContent='Couldn’t reach the calendar. Check your connection and try again.';
+    $('moveErr').classList.add('show');
+  });
+});
+
+/* cancel */
+$('mCancel').addEventListener('click',function(){
+  $('dlgTitle').textContent='Cancel this booking?';
+  $('dlgBody').textContent='Your call on '+prettyDate(booking.date)+' at '+booking.time+' ET will be removed from the calendar. This can’t be undone.';
+  $('dlgClose').textContent='Keep it';
+  $('dlgPick').textContent='Yes, cancel';
+  $('dlgPick').onclick=doCancel;
+  $('scrim').classList.add('show');
+});
+
+function doCancel(){
+  var b=$('dlgPick');
+  b.disabled=true; b.textContent='Cancelling…';
+  fetch(API,{method:'POST',body:JSON.stringify({action:'cancel',eventId:mId,token:mTok})})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      b.disabled=false; b.textContent='Yes, cancel';
+      $('scrim').classList.remove('show');
+      if(d && d.success){
+        only('pCancelled');
+        $('rail').style.display='none';
+        $('helpBlock').style.display='none';
+        window.scrollTo({top:0,behavior:'smooth'});
+      } else if(d && d.error==='too_late'){
+        badLink('Too close to the call','This call is inside the '+CUTOFF+'-hour window. Please email the office to cancel it.');
+      } else {
+        badLink('Couldn’t cancel','Try the link again, or email the office.');
+      }
+    })
+    .catch(function(){
+      b.disabled=false; b.textContent='Yes, cancel';
+      $('scrim').classList.remove('show');
+    });
+}
+
+/* ===================== boot ===================== */
+
+var CUTOFF=24;
+var qs=new URLSearchParams(window.location.search);
+mId=qs.get('m'); mTok=qs.get('t');
+
+if(mId && mTok){
+  loadManage(mId,mTok);
+} else {
+  showStep(1);
+  renderCalendar();
+}
 </script>
 </body>
 </html>
