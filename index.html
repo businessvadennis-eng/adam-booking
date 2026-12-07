@@ -188,7 +188,7 @@ body::before{content:'';display:block;height:3px;background:var(--accent)}
       </div>
     </div>
     <div class="grid" id="calGrid"></div>
-    <p class="note" id="calNote">Weekdays only. Dates without open slots are unavailable.</p>
+    <p class="note" id="calNote">Dates without open slots are unavailable.</p>
   </section>
 
   <!-- 2. Time -->
@@ -334,7 +334,7 @@ var OFFICE='cio@elitetrade.club';
 var AM=['9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM'];
 var PM=['12:00 PM','12:30 PM'];
 var ALL=AM.concat(PM);
-var WEEKEND=[0,6];
+var WEEKEND=[];
 var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var DAYS=['S','M','T','W','T','F','S'];
 
@@ -419,7 +419,7 @@ function renderCalendar(){
 
     if(!data){ $('calNote').textContent='Availability couldn’t be loaded. Refresh the page, or email the office below.'; }
     else if(openDays===0){ $('calNote').textContent='No openings this month. Try the next one.'; }
-    else { $('calNote').textContent='Weekdays only. Dates without open slots are unavailable.'; }
+    else { $('calNote').textContent='Dates without open slots are unavailable.'; }
   });
 }
 
